@@ -89,6 +89,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and Push
+        if: steps.tag_version.outputs.new_tag != ''
         uses: docker/build-push-action@v7
         with:
           context: .
