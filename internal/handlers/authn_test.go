@@ -16,6 +16,8 @@ import (
 
 	"github.com/descope/virtualwebauthn"
 	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/protocol/webauthncbor"
+	"github.com/go-webauthn/webauthn/protocol/webauthncose"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/google/uuid"
 	"github.com/gorilla/securecookie"
@@ -23,7 +25,8 @@ import (
 	"github.com/stretchr/testify/mock"
 
 	"github.com/lthummus/auththingie2/internal/config"
-	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
+	sessionmiddleware "github.com/lthummus/auththingie2/internal/middlewares/session"
+	"github.com/lthummus/auththingie2/internal/mocks"
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/user"
@@ -78,8 +81,8 @@ func TestWebAuthnFlow(t *testing.T) {
 		// make sure the call succeeded
 		assert.Equal(t, http.StatusOK, w1.Result().StatusCode)
 		assert.Len(t, w1.Result().Cookies(), 1)
-		var sess *session2.Session
-		err := sc.Decode(session2.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
+		var sess *sessionmiddleware.Session
+		err := sc.Decode(sessionmiddleware.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		assert.Equal(t, 1, sessionCache.Len())
@@ -100,7 +103,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		db.On("SaveCredentialForUser", mock.Anything, sampleNonAdminUser.Id, mock.AnythingOfType("*webauthn.Credential")).Return(nil)
 
 		// finish up the registration
-		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(sampleNonAdminUser, db), withCustomSession(func(s *session2.Session) {
+		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(sampleNonAdminUser, db), withCustomSession(func(s *sessionmiddleware.Session) {
 			s.CustomData = sess.CustomData
 		}))
 		r2.AddCookie(w1.Result().Cookies()[0])
@@ -134,7 +137,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		mux.ServeHTTP(w3, r3)
 
 		assert.Equal(t, http.StatusOK, w3.Result().StatusCode)
-		err = sc.Decode(session2.SessionCookieName, w3.Result().Cookies()[0].Value, &sess)
+		err = sc.Decode(sessionmiddleware.SessionCookieName, w3.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		assertOptions, err := virtualwebauthn.ParseAssertionOptions(w3.Body.String())
@@ -149,7 +152,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		db.On("FindUserByCredentialInfo", mock.Anything, mock.AnythingOfType("[]uint8"), mock.AnythingOfType("[]uint8")).Return(&userWithCredential, nil)
 		db.On("UpdateCredentialOnLogin", mock.Anything, mock.AnythingOfType("*webauthn.Credential")).Return(nil)
 
-		r4 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *session2.Session) {
+		r4 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
 			s.CustomData = sess.CustomData
 		}))
 		w4 := httptest.NewRecorder()
@@ -163,7 +166,7 @@ func TestWebAuthnFlow(t *testing.T) {
 
 		assert.Len(t, w4.Result().Cookies(), 1)
 
-		err = sc.Decode(session2.SessionCookieName, w4.Result().Cookies()[0].Value, &sess)
+		err = sc.Decode(sessionmiddleware.SessionCookieName, w4.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleNonAdminUser.Id, sess.UserID)
@@ -187,8 +190,8 @@ func TestWebAuthnFlow(t *testing.T) {
 		// make sure the call succeeded
 		assert.Equal(t, http.StatusOK, w1.Result().StatusCode)
 		assert.Len(t, w1.Result().Cookies(), 1)
-		var sess *session2.Session
-		err := sc.Decode(session2.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
+		var sess *sessionmiddleware.Session
+		err := sc.Decode(sessionmiddleware.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		// use the response data to generate some attestation options
@@ -207,7 +210,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		db.On("SaveCredentialForUser", mock.Anything, sampleDisabledUser.Id, mock.AnythingOfType("*webauthn.Credential")).Return(nil)
 
 		// finish up the registration
-		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(sampleDisabledUser, db), withCustomSession(func(s *session2.Session) {
+		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(sampleDisabledUser, db), withCustomSession(func(s *sessionmiddleware.Session) {
 			s.CustomData = sess.CustomData
 		}))
 		r2.AddCookie(w1.Result().Cookies()[0])
@@ -238,7 +241,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		mux.ServeHTTP(w3, r3)
 
 		assert.Equal(t, http.StatusOK, w3.Result().StatusCode)
-		err = sc.Decode(session2.SessionCookieName, w3.Result().Cookies()[0].Value, &sess)
+		err = sc.Decode(sessionmiddleware.SessionCookieName, w3.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		assertOptions, err := virtualwebauthn.ParseAssertionOptions(w3.Body.String())
@@ -252,7 +255,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		db.On("FindUserByCredentialInfo", mock.Anything, mock.AnythingOfType("[]uint8"), mock.AnythingOfType("[]uint8")).Return(&userWithCredential, nil)
 		db.On("UpdateCredentialOnLogin", mock.Anything, mock.AnythingOfType("*webauthn.Credential")).Return(nil)
 
-		r4 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *session2.Session) {
+		r4 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
 			s.CustomData = sess.CustomData
 		}))
 		w4 := httptest.NewRecorder()
@@ -273,8 +276,8 @@ func TestWebAuthnFlow(t *testing.T) {
 		mux.ServeHTTP(w1, r1)
 
 		assert.Equal(t, http.StatusOK, w1.Result().StatusCode)
-		var sess session2.Session
-		err := sc.Decode(session2.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
+		var sess sessionmiddleware.Session
+		err := sc.Decode(sessionmiddleware.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		authenticator := virtualwebauthn.NewAuthenticator()
@@ -289,7 +292,7 @@ func TestWebAuthnFlow(t *testing.T) {
 
 		assertionResponse := virtualwebauthn.CreateAssertionResponse(rp, authenticator, cred, *assertOptions)
 
-		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *session2.Session) {
+		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
 			s.CustomData = sess.CustomData
 		}))
 		w2 := httptest.NewRecorder()
@@ -310,6 +313,216 @@ func TestWebAuthnFlow(t *testing.T) {
 
 		assert.Empty(t, w2.Result().Cookies())
 	})
+
+	t.Run("registration fails without user verification", func(t *testing.T) {
+		authenticator := virtualwebauthn.NewAuthenticatorWithOptions(virtualwebauthn.AuthenticatorOptions{UserNotVerified: true})
+
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		r1 := makeTestRequest(t, http.MethodPost, "/webauthn/register", nil, withUser(sampleNonAdminUser, db))
+		w1 := httptest.NewRecorder()
+		mux.ServeHTTP(w1, r1)
+		require.Equal(t, http.StatusOK, w1.Result().StatusCode)
+
+		var sess *sessionmiddleware.Session
+		err := sc.Decode(sessionmiddleware.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
+		require.NoError(t, err)
+
+		opts, err := virtualwebauthn.ParseAttestationOptions(w1.Body.String())
+		require.NoError(t, err)
+		authenticator.Options.UserHandle = []byte(opts.UserID)
+
+		cred := virtualwebauthn.NewCredential(virtualwebauthn.KeyTypeEC2)
+		resp := virtualwebauthn.CreateAttestationResponse(rp, authenticator, cred, *opts)
+
+		r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(sampleNonAdminUser, db), withCustomSession(func(s *sessionmiddleware.Session) {
+			s.CustomData = sess.CustomData
+		}))
+		w2 := httptest.NewRecorder()
+		mux.ServeHTTP(w2, r2)
+
+		assert.Equal(t, http.StatusBadRequest, w2.Result().StatusCode)
+		assert.Contains(t, w2.Body.String(), `"error_code":"authn.enroll.could_not_create"`)
+		assert.Contains(t, w2.Body.String(), `"failed":true`)
+		db.AssertNotCalled(t, "SaveCredentialForUser", mock.Anything, mock.Anything, mock.Anything)
+
+		// the challenge is consumed even though registration failed
+		assert.Equal(t, 0, sessionCache.Len())
+	})
+
+	t.Run("login fails without user verification and challenge cannot be reused", func(t *testing.T) {
+		authenticator := virtualwebauthn.NewAuthenticator()
+
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		cred, addedCredential := registerVirtualCredential(t, mux, db, sc, rp, &authenticator, sampleNonAdminUser)
+		userWithCredential := *sampleNonAdminUser
+		userWithCredential.StoredCredentials = []user.Passkey{{Credential: *addedCredential}}
+
+		assertOptions, sess := beginVirtualLogin(t, mux, sc)
+
+		authenticator.Options.UserNotVerified = true
+		assertionResponse := virtualwebauthn.CreateAssertionResponse(rp, authenticator, cred, *assertOptions)
+
+		db.On("FindUserByCredentialInfo", mock.Anything, mock.AnythingOfType("[]uint8"), mock.AnythingOfType("[]uint8")).Return(&userWithCredential, nil)
+
+		finishLogin := func() *httptest.ResponseRecorder {
+			r := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
+				s.CustomData = sess.CustomData
+			}))
+			w := httptest.NewRecorder()
+			mux.ServeHTTP(w, r)
+			return w
+		}
+
+		w1 := finishLogin()
+		assert.Equal(t, http.StatusForbidden, w1.Result().StatusCode)
+		assert.Contains(t, w1.Body.String(), `"error_code":"authn.login.could_not_validate"`)
+		assert.Empty(t, w1.Result().Cookies())
+		db.AssertNotCalled(t, "UpdateCredentialOnLogin", mock.Anything, mock.Anything)
+
+		// replaying against the same challenge fails because it was consumed by the first attempt
+		assert.Equal(t, 0, sessionCache.Len())
+		w2 := finishLogin()
+		assert.Equal(t, http.StatusBadRequest, w2.Result().StatusCode)
+		assert.Contains(t, w2.Body.String(), `"error_code":"authn.login.session_expired"`)
+	})
+
+	t.Run("login rejected when key may be cloned", func(t *testing.T) {
+		authenticator := virtualwebauthn.NewAuthenticator()
+
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		cred, addedCredential := registerVirtualCredential(t, mux, db, sc, rp, &authenticator, sampleNonAdminUser)
+
+		// pretend we've previously seen a higher sign count than the authenticator is about to report
+		storedCredential := *addedCredential
+		storedCredential.Authenticator.SignCount = 100
+		userWithCredential := *sampleNonAdminUser
+		userWithCredential.StoredCredentials = []user.Passkey{{Credential: storedCredential}}
+
+		assertOptions, sess := beginVirtualLogin(t, mux, sc)
+
+		cred.Counter = 5
+		assertionResponse := virtualwebauthn.CreateAssertionResponse(rp, authenticator, cred, *assertOptions)
+
+		var updatedCredential *webauthn.Credential
+		db.On("FindUserByCredentialInfo", mock.Anything, mock.AnythingOfType("[]uint8"), mock.AnythingOfType("[]uint8")).Return(&userWithCredential, nil)
+		db.On("UpdateCredentialOnLogin", mock.Anything, mock.AnythingOfType("*webauthn.Credential")).Run(func(args mock.Arguments) {
+			updatedCredential = args.Get(1).(*webauthn.Credential)
+		}).Return(nil)
+
+		r := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
+			s.CustomData = sess.CustomData
+		}))
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+
+		assert.Equal(t, http.StatusForbidden, w.Result().StatusCode)
+		assert.Contains(t, w.Body.String(), `"error_code":"authn.login.clone_warning"`)
+		assert.Empty(t, w.Result().Cookies())
+
+		// the warning must be persisted so the key stays blocked
+		require.NotNil(t, updatedCredential)
+		assert.True(t, updatedCredential.Authenticator.CloneWarning)
+	})
+
+	t.Run("login not rejected when key may be cloned, but we disable that functionality", func(t *testing.T) {
+		authenticator := virtualwebauthn.NewAuthenticator()
+
+		_, db, _, _, _, cfg, e := makeTestEnv(t)
+		cfg.Set(config.ConfigKeyPasskeysDisableCloneWarning, true)
+		mux := e.BuildRouter()
+
+		cred, addedCredential := registerVirtualCredential(t, mux, db, sc, rp, &authenticator, sampleNonAdminUser)
+
+		storedCredential := *addedCredential
+		storedCredential.Authenticator.SignCount = 100
+		userWithCredential := *sampleNonAdminUser
+		userWithCredential.StoredCredentials = []user.Passkey{{Credential: storedCredential}}
+
+		assertOptions, sess := beginVirtualLogin(t, mux, sc)
+
+		cred.Counter = 5
+		assertionResponse := virtualwebauthn.CreateAssertionResponse(rp, authenticator, cred, *assertOptions)
+
+		var updatedCredential *webauthn.Credential
+		db.On("FindUserByCredentialInfo", mock.Anything, mock.AnythingOfType("[]uint8"), mock.AnythingOfType("[]uint8")).Return(&userWithCredential, nil)
+		db.On("UpdateCredentialOnLogin", mock.Anything, mock.AnythingOfType("*webauthn.Credential")).Run(func(args mock.Arguments) {
+			updatedCredential = args.Get(1).(*webauthn.Credential)
+		}).Return(nil)
+
+		r := makeTestRequest(t, http.MethodPost, "/webauthn/finishdiscover", strings.NewReader(assertionResponse), withCustomSession(func(s *sessionmiddleware.Session) {
+			s.CustomData = sess.CustomData
+		}))
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+
+		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
+		assert.NotEmpty(t, w.Result().Cookies())
+
+		// the warning still gets persisted to the database so if a server owner decides later to not allow these
+		// keys anymore, we instantly disable them
+		require.NotNil(t, updatedCredential)
+		assert.True(t, updatedCredential.Authenticator.CloneWarning)
+	})
+}
+
+func registerVirtualCredential(t *testing.T, mux http.Handler, db *mocks.MockDB, sc *securecookie.SecureCookie, rp virtualwebauthn.RelyingParty, authenticator *virtualwebauthn.Authenticator, u *user.User) (virtualwebauthn.Credential, *webauthn.Credential) {
+	t.Helper()
+
+	r1 := makeTestRequest(t, http.MethodPost, "/webauthn/register", nil, withUser(u, db))
+	w1 := httptest.NewRecorder()
+	mux.ServeHTTP(w1, r1)
+	require.Equal(t, http.StatusOK, w1.Result().StatusCode)
+
+	var sess *sessionmiddleware.Session
+	err := sc.Decode(sessionmiddleware.SessionCookieName, w1.Result().Cookies()[0].Value, &sess)
+	require.NoError(t, err)
+
+	opts, err := virtualwebauthn.ParseAttestationOptions(w1.Body.String())
+	require.NoError(t, err)
+	authenticator.Options.UserHandle = []byte(opts.UserID)
+
+	cred := virtualwebauthn.NewCredential(virtualwebauthn.KeyTypeEC2)
+	resp := virtualwebauthn.CreateAttestationResponse(rp, *authenticator, cred, *opts)
+	authenticator.AddCredential(cred)
+
+	var saved *webauthn.Credential
+	db.On("SaveCredentialForUser", mock.Anything, u.Id, mock.AnythingOfType("*webauthn.Credential")).Run(func(args mock.Arguments) {
+		saved = args.Get(2).(*webauthn.Credential)
+	}).Return(nil).Once()
+
+	r2 := makeTestRequest(t, http.MethodPost, "/webauthn/finishregister", strings.NewReader(resp), withUser(u, db), withCustomSession(func(s *sessionmiddleware.Session) {
+		s.CustomData = sess.CustomData
+	}))
+	w2 := httptest.NewRecorder()
+	mux.ServeHTTP(w2, r2)
+	require.Equal(t, http.StatusOK, w2.Result().StatusCode, w2.Body.String())
+	require.NotNil(t, saved)
+
+	return cred, saved
+}
+
+func beginVirtualLogin(t *testing.T, mux http.Handler, sc *securecookie.SecureCookie) (*virtualwebauthn.AssertionOptions, *sessionmiddleware.Session) {
+	t.Helper()
+
+	r := makeTestRequest(t, http.MethodPost, "/webauthn/discover", nil)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, r)
+	require.Equal(t, http.StatusOK, w.Result().StatusCode)
+
+	var sess *sessionmiddleware.Session
+	err := sc.Decode(sessionmiddleware.SessionCookieName, w.Result().Cookies()[0].Value, &sess)
+	require.NoError(t, err)
+
+	assertOptions, err := virtualwebauthn.ParseAssertionOptions(w.Body.String())
+	require.NoError(t, err)
+
+	return assertOptions, sess
 }
 
 func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
@@ -366,6 +579,24 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 		assert.Equal(t, sampleNonAdminUser.Username, createResponse.Response.User.Name)
 		assert.Equal(t, sampleNonAdminUser.Username, createResponse.Response.User.DisplayName)
 
+		assert.Equal(t, protocol.ResidentKeyRequirementRequired, createResponse.Response.AuthenticatorSelection.ResidentKey)
+		require.NotNil(t, createResponse.Response.AuthenticatorSelection.RequireResidentKey)
+		assert.True(t, *createResponse.Response.AuthenticatorSelection.RequireResidentKey)
+		assert.Equal(t, protocol.VerificationRequired, createResponse.Response.AuthenticatorSelection.UserVerification)
+
+		var algs []webauthncose.COSEAlgorithmIdentifier
+		for _, p := range createResponse.Response.Parameters {
+			algs = append(algs, p.Algorithm)
+		}
+		assert.Equal(t, []webauthncose.COSEAlgorithmIdentifier{
+			webauthncose.AlgMLDSA44,
+			webauthncose.AlgMLDSA65,
+			webauthncose.AlgMLDSA87,
+			webauthncose.AlgEdDSA,
+			webauthncose.AlgES256,
+			webauthncose.AlgRS256,
+		}, algs)
+
 		decodedID, err := base64.RawURLEncoding.DecodeString(createResponse.Response.User.ID.(string))
 		assert.NoError(t, err)
 
@@ -379,8 +610,8 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 		assert.Equal(t, sampleNonAdminUser.Id, idFromResponse.String())
 
 		assert.Len(t, w.Result().Cookies(), 1)
-		var sess session2.Session
-		err = sc.Decode(session2.SessionCookieName, w.Result().Cookies()[0].Value, &sess)
+		var sess sessionmiddleware.Session
+		err = sc.Decode(sessionmiddleware.SessionCookieName, w.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
 		assert.NotNil(t, sess.CustomData[authenticationIDSessionKey])
@@ -436,7 +667,7 @@ func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
 		assert.NoError(t, err)
 
 		assert.Equal(t, "example.com", challengeData.Response.RelyingPartyID)
-		assert.Equal(t, protocol.VerificationPreferred, challengeData.Response.UserVerification)
+		assert.Equal(t, protocol.VerificationRequired, challengeData.Response.UserVerification)
 
 		decodedChallenge, err := base64.RawURLEncoding.DecodeString(challengeData.Response.Challenge.String())
 		assert.NoError(t, err)
@@ -500,9 +731,84 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
 		assert.Contains(t, w.Body.String(), `<button id="passkey-enroll-button">Enroll New Key</button>`)
-		assert.Contains(t, w.Body.String(), `<td>VgeUYW5GwThRS74X02aJRw</td>`)
-		assert.Contains(t, w.Body.String(), `<td><button hx-delete="/webauthn/keys/VgeUYW5GwThRS74X02aJRw" hx-on:click="clearWebauthnError()" hx-confirm="Are you sure?" class="contrast">Delete Key</button></td>`)
-		assert.Contains(t, w.Body.String(), `<td><button hx-get="/webauthn/keys/VgeUYW5GwThRS74X02aJRw/edit" hx-on:click="clearWebauthnError()">Edit Friendly Name</button></td>`)
+		assert.Contains(t, w.Body.String(), `<td title="VgeUYW5GwThRS74X02aJRw">VgeUYW5GwThRS74X02aJRw</td>`)
+		assert.Contains(t, w.Body.String(), `<td><button hx-target="closest tr" hx-swap="outerHTML" hx-delete="/webauthn/keys/VgeUYW5GwThRS74X02aJRw" hx-on:click="clearWebauthnError()" hx-confirm="Are you sure?" class="contrast">Delete Key</button></td>`)
+		assert.Contains(t, w.Body.String(), `<td><button hx-target="closest tr" hx-swap="outerHTML" hx-get="/webauthn/keys/VgeUYW5GwThRS74X02aJRw/edit" hx-on:click="clearWebauthnError()">Edit Friendly Name</button></td>`)
+		assert.NotContains(t, w.Body.String(), "clone-warning-badge")
+		assert.Contains(t, w.Body.String(), `<th scope="col">Algorithm</th>`)
+		assert.Contains(t, w.Body.String(), "ES256")
+		assert.NotContains(t, w.Body.String(), "pq-badge")
+	})
+
+	t.Run("truncate long key IDs", func(t *testing.T) {
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		// 63 bytes, the length of a 1Password credential ID
+		longID := make([]byte, 63)
+		for i := range longID {
+			longID[i] = byte(i)
+		}
+		encodedID := base64.RawURLEncoding.EncodeToString(longID)
+
+		u := *sampleNonAdminWithCredentials
+		u.StoredCredentials = append([]user.Passkey(nil), sampleNonAdminWithCredentials.StoredCredentials...)
+		u.StoredCredentials[0].ID = longID
+
+		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil, withUser(&u, db))
+		w := httptest.NewRecorder()
+
+		mux.ServeHTTP(w, r)
+
+		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
+		assert.Contains(t, w.Body.String(), `<td title="`+encodedID+`">`+encodedID[:16]+`…</td>`)
+		// actions still use the full ID
+		assert.Contains(t, w.Body.String(), `hx-delete="/webauthn/keys/`+encodedID+`"`)
+		assert.Contains(t, w.Body.String(), `hx-get="/webauthn/keys/`+encodedID+`/edit"`)
+	})
+
+	t.Run("show post-quantum badge on ML-DSA keys", func(t *testing.T) {
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		// only the key type and algorithm are needed to render the key list
+		pqKey, err := webauthncbor.Marshal(webauthncose.PublicKeyData{
+			KeyType:   int64(webauthncose.AKP),
+			Algorithm: int64(webauthncose.AlgMLDSA65),
+		})
+		require.NoError(t, err)
+
+		u := *sampleNonAdminWithCredentials
+		u.StoredCredentials = append([]user.Passkey(nil), sampleNonAdminWithCredentials.StoredCredentials...)
+		u.StoredCredentials[0].PublicKey = pqKey
+
+		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil, withUser(&u, db))
+		w := httptest.NewRecorder()
+
+		mux.ServeHTTP(w, r)
+
+		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
+		assert.Contains(t, w.Body.String(), "ML-DSA-65")
+		assert.Contains(t, w.Body.String(), `class="badge pq-badge"`)
+		assert.Contains(t, w.Body.String(), "quantum-safe signature algorithm")
+	})
+
+	t.Run("show clone warning on flagged keys", func(t *testing.T) {
+		_, db, _, _, _, _, e := makeTestEnv(t)
+		mux := e.BuildRouter()
+
+		u := *sampleNonAdminWithCredentials
+		u.StoredCredentials = append([]user.Passkey(nil), sampleNonAdminWithCredentials.StoredCredentials...)
+		u.StoredCredentials[0].Authenticator.CloneWarning = true
+
+		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil, withUser(&u, db))
+		w := httptest.NewRecorder()
+
+		mux.ServeHTTP(w, r)
+
+		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
+		assert.Contains(t, w.Body.String(), `class="badge clone-warning-badge"`)
+		assert.Contains(t, w.Body.String(), "Possibly cloned")
 	})
 }
 
@@ -567,8 +873,8 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 		mux.ServeHTTP(w, r)
 
 		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
-		assert.Contains(t, w.Body.String(), "<td>VgeUYW5GwThRS74X02aJRw</td>")
-		assert.Contains(t, w.Body.String(), `<td><button hx-get="/webauthn/keys/VgeUYW5GwThRS74X02aJRw/edit" hx-on:click="clearWebauthnError()">Edit Friendly Name</button></td>`)
+		assert.Contains(t, w.Body.String(), `<td title="VgeUYW5GwThRS74X02aJRw">VgeUYW5GwThRS74X02aJRw</td>`)
+		assert.Contains(t, w.Body.String(), `<td><button hx-target="closest tr" hx-swap="outerHTML" hx-get="/webauthn/keys/VgeUYW5GwThRS74X02aJRw/edit" hx-on:click="clearWebauthnError()">Edit Friendly Name</button></td>`)
 	})
 
 	t.Run("renders editable row", func(t *testing.T) {
@@ -586,7 +892,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, w.Result().StatusCode)
 		assert.Contains(t, w.Body.String(), `<input name="name" value="" />`)
-		assert.Contains(t, w.Body.String(), `<button hx-put="/webauthn/keys/VgeUYW5GwThRS74X02aJRw" hx-include="closest tr" hx-on:click="clearWebauthnError()">Save</button></td>`)
+		assert.Contains(t, w.Body.String(), `<button hx-target="closest tr" hx-swap="outerHTML" hx-put="/webauthn/keys/VgeUYW5GwThRS74X02aJRw" hx-include="closest tr" hx-on:click="clearWebauthnError()">Save</button></td>`)
 	})
 
 	t.Run("delete key", func(t *testing.T) {
@@ -732,4 +1038,12 @@ func TestEnv_GetEnrolledPasskeyKeyIDs(t *testing.T) {
 		assert.Equal(t, "#modify-error", w.Header().Get("HX-Retarget"))
 		assert.Equal(t, "outerHTML", w.Header().Get("HX-Reswap"))
 	})
+}
+
+func TestShortenKeyID(t *testing.T) {
+	assert.Equal(t, "", shortenKeyID(""))
+	assert.Equal(t, "VgeUYW5GwThRS74X02aJRw", shortenKeyID("VgeUYW5GwThRS74X02aJRw"))
+	assert.Equal(t, "abcdefghijklmnopqrstuvwx", shortenKeyID("abcdefghijklmnopqrstuvwx"))
+	assert.Equal(t, "abcdefghijklmnop…", shortenKeyID("abcdefghijklmnopqrstuvwxy"))
+	assert.Equal(t, "NgtjAuslEezmKyQB…", shortenKeyID("NgtjAuslEezmKyQBhzwXWfeHCTjWjxybu3i7GyMWFQfv9wCuLi30vlncrpLdjlpyBs3prCmQwMeezDBzej4x"))
 }
