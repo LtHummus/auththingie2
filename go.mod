@@ -10,7 +10,7 @@ require (
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/securecookie v1.1.2
-	github.com/gurkankaymak/hocon v1.4.1
+	github.com/gurkankaymak/hocon v1.5.0
 	github.com/jedib0t/go-pretty/v6 v6.9.2
 	github.com/jellydator/ttlcache/v3 v3.4.1
 	github.com/makiuchi-d/gozxing v0.1.1
