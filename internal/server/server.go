@@ -10,6 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gorilla/securecookie"
+
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db/sqlite"
 	"github.com/lthummus/auththingie2/internal/debugsignals"
@@ -112,6 +114,7 @@ func RunServer() {
 		PasswordValidator:    pwv,
 		RedirectURLValidator: ruriv,
 		Configuration:        cfg,
+		SessionCodec:         securecookie.New(salt.GenerateEncryptionKey(), salt.GenerateSigningKey()),
 	}
 	log.Info().Msg("services initialized")
 

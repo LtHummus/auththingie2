@@ -15,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gorilla/securecookie"
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/qrcode"
 	"github.com/pquerna/otp/totp"
@@ -27,7 +26,6 @@ import (
 	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/notices"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
 	totp2 "github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/user"
 )
@@ -65,7 +63,6 @@ func buildLoginTicket(t *testing.T, userID string, redirectURI string, expiratio
 }
 
 func TestEnv_HandleTOTPValidation(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("error if no validation data found", func(t *testing.T) {
@@ -310,7 +307,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		assert.Len(t, w.Result().Cookies(), 1)
 
 		var sess session2.Session
-		sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+		sc := makeTestSessionCodec()
 		err = sc.Decode(session2.SessionCookieName, w.Result().Cookies()[0].Value, &sess)
 		assert.NoError(t, err)
 
@@ -474,7 +471,6 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 }
 
 func TestEnv_HandleTOTPDisable(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("CSRF detection", func(t *testing.T) {
@@ -548,7 +544,6 @@ func TestEnv_HandleTOTPDisable(t *testing.T) {
 }
 
 func TestEnv_HandleTOTPSetup(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("setup -- not logged in", func(t *testing.T) {

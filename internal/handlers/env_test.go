@@ -1,11 +1,10 @@
 package handlers
 
 import (
+	"bytes"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
@@ -22,7 +21,6 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/mocks"
-	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -257,16 +255,11 @@ var (
 )
 
 func setupSalts(t *testing.T) {
-	saltDir, err := os.MkdirTemp("", "attestsalt")
-	require.NoError(t, err)
+	// nop for now
+}
 
-	t.Cleanup(func() {
-		os.RemoveAll(saltDir)
-	})
-
-	t.Setenv("SALT_FILE", filepath.Join(saltDir, "attestsalt"))
-
-	salt.CheckOrMakeSalt()
+func makeTestSessionCodec() *securecookie.SecureCookie {
+	return securecookie.New(bytes.Repeat([]byte{1}, 32), bytes.Repeat([]byte{2}, 32))
 }
 
 func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockLoginLimiter, *mocks.MockPasswordValidator, *mocks.MockRedirectURIValidator, *viper.Viper, *Env) {
@@ -297,6 +290,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 		PasswordValidator:    pwv,
 		RedirectURLValidator: mruriv,
 		Configuration:        v,
+		SessionCodec:         makeTestSessionCodec(),
 	}
 }
 
@@ -317,7 +311,7 @@ func makeTestRequest(t *testing.T, method string, path string, body io.Reader, o
 	sess, err := session2.NewDefaultSession(v)
 	require.NoError(t, err)
 	tcd.sess = &sess
-	tcd.sc = securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+	tcd.sc = makeTestSessionCodec()
 
 	for i := range opts {
 		opts[i](tcd)

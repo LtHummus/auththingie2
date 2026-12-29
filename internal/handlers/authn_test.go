@@ -28,7 +28,6 @@ import (
 	sessionmiddleware "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/mocks"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -52,10 +51,10 @@ var sampleCredential = webauthn.Credential{
 }
 
 func TestWebAuthnFlow(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
-	sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+	sc := makeTestSessionCodec()
 
 	rp := virtualwebauthn.RelyingParty{
 		Name:   "example.com",
@@ -526,10 +525,10 @@ func beginVirtualLogin(t *testing.T, mux http.Handler, sc *securecookie.SecureCo
 }
 
 func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
-	sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+	sc := makeTestSessionCodec()
 
 	t.Run("fail if passkeys is disabled", func(t *testing.T) {
 		_, _, _, _, _, v, e := makeTestEnv(t)
@@ -619,7 +618,7 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 }
 
 func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	// sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
@@ -677,7 +676,7 @@ func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
 }
 
 func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("fail if passkeys disabled", func(t *testing.T) {
@@ -813,7 +812,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 }
 
 func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("not logged in", func(t *testing.T) {
@@ -978,7 +977,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 }
 
 func TestEnv_GetEnrolledPasskeyKeyIDs(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("happy case", func(t *testing.T) {

@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gorilla/securecookie"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
@@ -19,15 +18,13 @@ import (
 	"github.com/lthummus/auththingie2/internal/notices"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
 	enrollment "github.com/lthummus/auththingie2/internal/totp"
 )
 
 func TestEnv_HandleLoginPage(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
-	sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+	sc := makeTestSessionCodec()
 
 	t.Run("render login page on GET", func(t *testing.T) {
 		_, _, _, _, ruriv, _, e := makeTestEnv(t)

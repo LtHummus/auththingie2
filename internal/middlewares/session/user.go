@@ -16,7 +16,6 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
-	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -55,10 +54,7 @@ func init() {
 	gob.Register(Session{})
 }
 
-func NewMiddleware(next http.Handler, db db.DB, v *viper.Viper) *Middleware {
-	hk := salt.GenerateSigningKey()
-	ek := salt.GenerateEncryptionKey()
-	sc := securecookie.New(hk, ek)
+func NewMiddleware(next http.Handler, db db.DB, v *viper.Viper, sc *securecookie.SecureCookie) *Middleware {
 	return &Middleware{
 		sc:      sc,
 		handler: next,

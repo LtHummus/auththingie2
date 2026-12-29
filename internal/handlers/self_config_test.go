@@ -20,7 +20,6 @@ import (
 )
 
 func TestEnv_HandleSelfConfigGet(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("fail if not logged in", func(t *testing.T) {
@@ -81,7 +80,6 @@ func TestEnv_HandleSelfConfigGet(t *testing.T) {
 }
 
 func TestEnv_HandleSelfConfigPasswordGet(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("basic case", func(t *testing.T) {
@@ -97,7 +95,6 @@ func TestEnv_HandleSelfConfigPasswordGet(t *testing.T) {
 }
 
 func TestEnv_HandleSelfConfigPasswordPost(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("fail if not logged in", func(t *testing.T) {

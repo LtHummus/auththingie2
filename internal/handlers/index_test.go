@@ -11,7 +11,6 @@ import (
 )
 
 func TestEnv_HandleIndex(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("not logged in", func(t *testing.T) {

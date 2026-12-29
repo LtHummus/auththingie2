@@ -22,7 +22,7 @@ import (
 )
 
 func TestEnv_HandleAdminPage(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("fail if not admin", func(t *testing.T) {
@@ -88,7 +88,7 @@ func TestEnv_HandleAdminPage(t *testing.T) {
 }
 
 func TestEnv_HandleTestRule(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("basic test", func(t *testing.T) {
@@ -193,7 +193,7 @@ func TestEnv_HandleTestRule(t *testing.T) {
 }
 
 func TestEnv_HandleUserPatchTagsModification(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("not logged in should fail", func(t *testing.T) {
@@ -430,7 +430,7 @@ func TestEnv_HandleUserPatchTagsModification(t *testing.T) {
 }
 
 func TestEnv_HandleUserTagDelete(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("detect CSRF detection", func(t *testing.T) {
@@ -561,7 +561,7 @@ func TestBuildMissingRoles(t *testing.T) {
 }
 
 func TestEnv_RenderUserEditPage(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("fail if not logged in", func(t *testing.T) {
@@ -638,7 +638,7 @@ func TestEnv_RenderUserEditPage(t *testing.T) {
 }
 
 func TestEnv_HandleEditUserSubmission(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("detect CSRF protection", func(t *testing.T) {
@@ -764,7 +764,7 @@ func TestEnv_HandleEditUserSubmission(t *testing.T) {
 }
 
 func TestEnv_HandleCreateUserPage(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("fail if not logged in", func(t *testing.T) {
@@ -803,7 +803,7 @@ func TestEnv_HandleCreateUserPage(t *testing.T) {
 }
 
 func TestEnv_HandleCreateUserPost(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("check CSRF detection", func(t *testing.T) {
@@ -1011,7 +1011,7 @@ func TestEnv_HandleCreateUserPost(t *testing.T) {
 }
 
 func TestEnv_HandleAdminUnenrollTOTP(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 	seed := "sampletotpseed"
 
@@ -1137,7 +1137,7 @@ func TestEnv_HandleAdminUnenrollTOTP(t *testing.T) {
 }
 
 func TestEnv_HandleUserDelete(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("detect CSRF protection", func(t *testing.T) {
@@ -1221,7 +1221,7 @@ func TestEnv_HandleUserDelete(t *testing.T) {
 }
 
 func TestEnv_HandleUserDisableEnable(t *testing.T) {
-	setupSalts(t)
+
 	render.Init()
 
 	t.Run("CSRF protection detect", func(t *testing.T) {

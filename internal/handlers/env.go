@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/gorilla/securecookie"
 	"github.com/spf13/viper"
 
 	"github.com/lthummus/auththingie2/internal/config"
@@ -29,6 +30,7 @@ type Env struct {
 	PasswordValidator    pwvalidate.PasswordValidator
 	RedirectURLValidator redirects.Validator
 	Configuration        *viper.Viper
+	SessionCodec         *securecookie.SecureCookie
 }
 
 const (
@@ -94,7 +96,7 @@ func (e *Env) BuildRouter() http.Handler {
 
 	mux.HandleFunc("/", e.HandleIndex)
 
-	sessionMiddleware := session.NewMiddleware(mux, e.Database, e.Configuration)
+	sessionMiddleware := session.NewMiddleware(mux, e.Database, e.Configuration, e.SessionCodec)
 
 	cop := http.NewCrossOriginProtection()
 	cop.AddInsecureBypassPattern("/forward")
