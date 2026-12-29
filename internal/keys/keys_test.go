@@ -5,20 +5,26 @@ import (
 	"encoding/hex"
 	"testing"
 
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lthummus/auththingie2/internal/config"
 )
 
 const (
-	testCookieEncryption = "cf784a562da9646988e02548452b36306610850a59fd22132853cce33e3452c0"
-	testCookieSigning    = "85ec38147294937f8597339bf51318f7653e45e71be557a9f3c12f7fdd4e8cf7"
-	testTOTPEncryption   = "053d48e620b1eb2f4c7f67e7949d15f3b8f1191634bb90daf0fdf41568ac706a"
+	testCookieEncryption = "57e8e80315a51f2d47fe4c44ed756e72100153f2466ab7db650158741bee2210"
+	testCookieSigning    = "a887e364457694dadf7a773ca49b21596efbd60d01c767d319bf97270c17b52e"
+	testTOTPEncryption   = "3c94302b7405459db94e092fa35d3c4e2c2153fd0b25787f323020f0fab8698a"
 )
 
 func TestDerive(t *testing.T) {
-	k := bytes.Repeat([]byte{167}, 32)
+	salt := bytes.Repeat([]byte{167}, 32)
 
-	derived, err := Derive(k)
+	v := viper.New()
+	v.Set(config.ConfigKeyServerSecretKey, "aaaaaa")
+
+	derived, err := Derive(v, salt, 600000)
 	require.NoError(t, err)
 
 	assert.Equal(t, testCookieEncryption, hex.EncodeToString(derived.CookieEncryption))

@@ -17,12 +17,12 @@ import (
 	"github.com/lthummus/auththingie2/internal/debugsignals"
 	"github.com/lthummus/auththingie2/internal/ftue"
 	"github.com/lthummus/auththingie2/internal/handlers"
+	"github.com/lthummus/auththingie2/internal/keys"
 	"github.com/lthummus/auththingie2/internal/loginlimit"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/rules"
-	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/trueip"
 
@@ -45,8 +45,6 @@ func RunServer() {
 	}
 
 	cfg := viper.GetViper()
-
-	salt.CheckOrMakeSalt()
 
 	configErrors := config.ValidateConfig()
 	if configErrors != nil {
@@ -107,7 +105,16 @@ func RunServer() {
 	ll := loginlimit.NewInMemoryLimiter(cfg)
 	pwv := pwvalidate.NewValidator(database, ll, cfg)
 
-	tc, err := totp.NewTicketCodec(salt.GenerateEncryptionKey())
+	salt, iterations, err := database.GetKeyDerivationParams(context.Background())
+	if err != nil {
+		log.Fatal().Err(err).Msg("could not get key derivation parameters")
+	}
+	derivedKeys, err := keys.Derive(cfg, salt, iterations)
+	if err != nil {
+		log.Fatal().Err(err).Msgf("could not derive encryption keys")
+	}
+
+	tc, err := totp.NewTicketCodec(derivedKeys.TOTPEncryption)
 	if err != nil {
 		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
 	}
@@ -120,7 +127,7 @@ func RunServer() {
 		PasswordValidator:    pwv,
 		RedirectURLValidator: ruriv,
 		Configuration:        cfg,
-		SessionCodec:         securecookie.New(salt.GenerateEncryptionKey(), salt.GenerateSigningKey()),
+		SessionCodec:         securecookie.New(derivedKeys.CookieEncryption, derivedKeys.CookieSigning),
 		TOTPCodec:            tc,
 	}
 	log.Info().Msg("services initialized")

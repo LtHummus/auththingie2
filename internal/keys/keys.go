@@ -2,8 +2,14 @@ package keys
 
 import (
 	"crypto/hkdf"
+	"crypto/pbkdf2"
 	"crypto/sha256"
 	"fmt"
+	"os"
+
+	"github.com/spf13/viper"
+
+	"github.com/lthummus/auththingie2/internal/config"
 )
 
 const (
@@ -20,31 +26,52 @@ type Keys struct {
 	TOTPEncryption   []byte
 }
 
-func Derive(key []byte) (Keys, error) {
-	var ret Keys
-	if len(key) == 0 {
-		return ret, fmt.Errorf("keys: Derive: empty secret")
+func getRootSecret(v *viper.Viper) (string, error) {
+	if secretKeyPath := v.GetString(config.ConfigKeyServerSecretKeyPath); secretKeyPath != "" {
+		f, err := os.ReadFile(secretKeyPath)
+		if err != nil {
+			return "", fmt.Errorf("keys: getRootSecret: could not read secret file: %w", err)
+		}
+
+		return string(f), nil
+	} else if secret := v.GetString(config.ConfigKeyServerSecretKey); secret != "" {
+		return secret, nil
 	}
 
-	var err error
-	ret.CookieEncryption, err = hkdf.Key(sha256.New, key, nil, CookieEncryption, KeySize)
+	return "", fmt.Errorf("keys: getRootSecret: no secret or key file specified in configuration")
+}
+
+func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
+	var ret Keys
+
+	serverSecret, err := getRootSecret(v)
+	if err != nil {
+		return ret, err
+	}
+
+	rootKey, err := pbkdf2.Key(sha256.New, serverSecret, salt, iterations, KeySize)
+	if err != nil {
+		return ret, fmt.Errorf("keys: Derive: could not derive root key: %w", err)
+	}
+
+	ret.CookieEncryption, err = hkdf.Key(sha256.New, rootKey, nil, CookieEncryption, KeySize)
 	if err != nil {
 		return Keys{}, fmt.Errorf("keys: Derive: could not derive cookie encryption key: %w", err)
 	}
 
-	ret.CookieSigning, err = hkdf.Key(sha256.New, key, nil, CookieSigning, KeySize)
+	ret.CookieSigning, err = hkdf.Key(sha256.New, rootKey, nil, CookieSigning, KeySize)
 	if err != nil {
 		return Keys{}, fmt.Errorf("keys: Derive: could not derive cookie signing key: %w", err)
 	}
 
-	ret.TOTPEncryption, err = hkdf.Key(sha256.New, key, nil, TOTPEncryption, KeySize)
+	ret.TOTPEncryption, err = hkdf.Key(sha256.New, rootKey, nil, TOTPEncryption, KeySize)
 	if err != nil {
 		return Keys{}, fmt.Errorf("keys: Derive: could not derive TOTP encryption key: %w", err)
 	}
 
-	// TODO: do we want to clear the key from parameters in here? downsides: that makes this not a pure
-	//       function anymore, which kind of sucks, but oh well. upsides: we don't have to rely on the caller
-	//       to wipe the key from memory
+	for i := range rootKey {
+		rootKey[i] = 0
+	}
 
 	return ret, nil
 }

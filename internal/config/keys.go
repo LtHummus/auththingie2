@@ -12,10 +12,11 @@ const (
 
 	ConfigKeyDisableSecurityHeaders = "security.disable_headers"
 
-	ConfigKeyServerPort      = "server.port"
-	ConfigKeyServerDomain    = "server.domain"
-	ConfigKeyServerAuthURL   = "server.auth_url"
-	ConfigKeyServerSecretKey = "server.secret_key"
+	ConfigKeyServerPort          = "server.port"
+	ConfigKeyServerDomain        = "server.domain"
+	ConfigKeyServerAuthURL       = "server.auth_url"
+	ConfigKeyServerSecretKey     = "server.secret_key"
+	ConfigKeyServerSecretKeyPath = "server.secret_key_path"
 
 	ConfigKeyServerTLSEnabled  = "server.tls.enabled"
 	ConfigKeyServerTLSKeyFile  = "server.tls.key_file"

@@ -615,3 +615,15 @@ func (s *SQLite) SetUserEnabled(ctx context.Context, userId string, enabled bool
 	_, err := s.db.ExecContext(ctx, "UPDATE users SET disabled = $1 WHERE id = $2", disabledValue, userId)
 	return err
 }
+
+func (s *SQLite) GetKeyDerivationParams(ctx context.Context) ([]byte, int, error) {
+	var salt []byte
+	var iterations int
+
+	err := s.db.QueryRowContext(ctx, "SELECT salt, iterations FROM key_derivation WHERE id = 1").Scan(&salt, &iterations)
+	if err != nil {
+		return nil, 0, fmt.Errorf("sqlite: GetKeyDerivationParams: could not pull params from db: %w", err)
+	}
+
+	return salt, iterations, nil
+}
