@@ -15,6 +15,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
+	"github.com/lthummus/auththingie2/internal/totp"
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/rs/zerolog/log"
@@ -31,6 +32,7 @@ type Env struct {
 	RedirectURLValidator redirects.Validator
 	Configuration        *viper.Viper
 	SessionCodec         *securecookie.SecureCookie
+	TOTPCodec            *totp.TicketCodec
 }
 
 const (

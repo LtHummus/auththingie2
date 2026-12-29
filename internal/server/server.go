@@ -23,6 +23,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/rules"
 	"github.com/lthummus/auththingie2/internal/salt"
+	"github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/trueip"
 
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -106,6 +107,11 @@ func RunServer() {
 	ll := loginlimit.NewInMemoryLimiter(cfg)
 	pwv := pwvalidate.NewValidator(database, ll, cfg)
 
+	tc, err := totp.NewTicketCodec(salt.GenerateEncryptionKey())
+	if err != nil {
+		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
+	}
+
 	e := handlers.Env{
 		Analyzer:             f,
 		Database:             database,
@@ -115,6 +121,7 @@ func RunServer() {
 		RedirectURLValidator: ruriv,
 		Configuration:        cfg,
 		SessionCodec:         securecookie.New(salt.GenerateEncryptionKey(), salt.GenerateSigningKey()),
+		TOTPCodec:            tc,
 	}
 	log.Info().Msg("services initialized")
 

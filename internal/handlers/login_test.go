@@ -18,7 +18,6 @@ import (
 	"github.com/lthummus/auththingie2/internal/notices"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/render"
-	enrollment "github.com/lthummus/auththingie2/internal/totp"
 )
 
 func TestEnv_HandleLoginPage(t *testing.T) {
@@ -242,7 +241,7 @@ func TestEnv_HandleLoginPage(t *testing.T) {
 		ticketMatches := loginTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		decoded, err := enrollment.DecodeLoginTicket(ticketMatches[1])
+		decoded, err := e.TOTPCodec.DecodeLoginTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleDisabledUserWithTOTP.Id, decoded.UserID)
@@ -406,7 +405,7 @@ func TestEnv_HandleLoginPage(t *testing.T) {
 		ticketMatches := loginTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		ticket, err := enrollment.DecodeLoginTicket(ticketMatches[1])
+		ticket, err := e.TOTPCodec.DecodeLoginTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleNonAdminWithTOTP.Id, ticket.UserID)

@@ -37,26 +37,26 @@ var (
 	loginTicketRegex      = regexp.MustCompile(`<input type="hidden" name="totp-login-ticket" value="(.*)" />`)
 )
 
-func buildEnrollmentTicket(t *testing.T, userID string, seed string, expiration time.Time) string {
+func buildEnrollmentTicket(t *testing.T, e *Env, userID string, seed string, expiration time.Time) string {
 	et := totp2.EnrollmentTicket{
 		UserID:     userID,
 		Seed:       seed,
 		Expiration: expiration,
 	}
-	encoded, err := et.Encode()
+	encoded, err := e.TOTPCodec.EncodeEnrollmentTicket(et)
 	require.NoError(t, err)
 
 	return encoded
 }
 
-func buildLoginTicket(t *testing.T, userID string, redirectURI string, expiration time.Time) string {
+func buildLoginTicket(t *testing.T, e *Env, userID string, redirectURI string, expiration time.Time) string {
 	lt := totp2.LoginTicket{
 		UserID:      userID,
 		RedirectURI: redirectURI,
 		Expiration:  expiration,
 	}
 
-	encoded, err := lt.Encode()
+	encoded, err := e.TOTPCodec.EncodeLoginTicket(lt)
 	require.NoError(t, err)
 
 	return encoded
@@ -85,7 +85,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -107,7 +107,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -134,7 +134,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", "000000")
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -150,7 +150,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		_, _, _, _, _, _, e := makeTestEnv(t)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(-5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(-5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -173,7 +173,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -201,7 +201,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -229,7 +229,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -257,7 +257,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		ruriv.On("Sanitize", "").Return("/", true)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -291,7 +291,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 		require.NoError(t, err)
 
 		v := url.Values{}
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", correctTOTP)
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
@@ -334,7 +334,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", correctTOTP)
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "", time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
 
@@ -367,7 +367,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", correctTOTP)
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -409,7 +409,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", correctTOTP)
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "test-user", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "test-user", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -452,7 +452,7 @@ func TestEnv_HandleTOTPValidation(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", correctTOTP)
-		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, "sampleadmin", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
+		v.Add(totpLoginTicketFieldName, buildLoginTicket(t, e, "sampleadmin", "https://test.example.com/something", time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/totp", strings.NewReader(v.Encode()))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -610,7 +610,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		ticketMatches := enrollmentTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		et, err := totp2.DecodeEnrollmentTicket(ticketMatches[1])
+		et, err := e.TOTPCodec.DecodeEnrollmentTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, et.Seed, qrMatches[1])
@@ -674,7 +674,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		_, db, _, _, _, _, e := makeTestEnv(t)
 
 		q := url.Values{}
-		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, sampleNonAdminUser.Id, "AAAAAAAAAA", time.Now().Add(-5*time.Minute)))
+		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, sampleNonAdminUser.Id, "AAAAAAAAAA", time.Now().Add(-5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(q.Encode()), withUser(sampleNonAdminUser, db))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -689,7 +689,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		ticketMatches := enrollmentTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		newTicket, err := totp2.DecodeEnrollmentTicket(ticketMatches[1])
+		newTicket, err := e.TOTPCodec.DecodeEnrollmentTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleNonAdminUser.Id, newTicket.UserID)
@@ -704,7 +704,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		assert.NoError(t, err)
 
 		q := url.Values{}
-		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, "invalid-id", sampleTOTPSeed, time.Now().Add(5*time.Minute)))
+		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, "invalid-id", sampleTOTPSeed, time.Now().Add(5*time.Minute)))
 		q.Set("totp-code", code)
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(q.Encode()), withUser(sampleNonAdminUser, db))
@@ -721,7 +721,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		_, db, _, _, _, _, e := makeTestEnv(t)
 
 		q := url.Values{}
-		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
+		q.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(q.Encode()), withUser(sampleNonAdminUser, db))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -737,7 +737,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		ticketMatches := enrollmentTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		ticket, err := totp2.DecodeEnrollmentTicket(ticketMatches[1])
+		ticket, err := e.TOTPCodec.DecodeEnrollmentTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleNonAdminUser.Id, ticket.UserID)
@@ -748,7 +748,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 		_, db, _, _, _, _, e := makeTestEnv(t)
 
 		v := url.Values{}
-		v.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, sampleNonAdminUser.Id, "AAAAAAAAAA", time.Now().Add(5*time.Minute)))
+		v.Set(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, sampleNonAdminUser.Id, "AAAAAAAAAA", time.Now().Add(5*time.Minute)))
 		v.Add("totp-code", "000000")
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(v.Encode()), withUser(sampleNonAdminUser, db))
@@ -771,7 +771,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", code)
-		v.Add(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
+		v.Add(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(v.Encode()), withUser(sampleNonAdminUser, db))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -793,7 +793,7 @@ func TestEnv_HandleTOTPSetup(t *testing.T) {
 
 		v := url.Values{}
 		v.Add("totp-code", code)
-		v.Add(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
+		v.Add(totpEnrollmentTicketFieldName, buildEnrollmentTicket(t, e, sampleNonAdminUser.Id, sampleTOTPSeed, time.Now().Add(5*time.Minute)))
 
 		r := makeTestRequest(t, http.MethodPost, "/enable_totp", strings.NewReader(v.Encode()), withUser(sampleNonAdminUser, db))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")

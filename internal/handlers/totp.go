@@ -48,7 +48,7 @@ func (e *Env) HandleTOTPValidation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ticket, err := totp2.DecodeLoginTicket(rawTicket)
+	ticket, err := e.TOTPCodec.DecodeLoginTicket(rawTicket)
 	if err != nil {
 		log.Error().Err(err).Msg("could not decode login ticket")
 		http.Error(w, "could not decode login ticket", http.StatusBadRequest)
@@ -70,7 +70,7 @@ func (e *Env) HandleTOTPValidation(w http.ResponseWriter, r *http.Request) {
 }
 
 func (e *Env) handleTotpPrompt(w http.ResponseWriter, r *http.Request, loginTicket totp2.LoginTicket, errorMessage string) {
-	encodedTicket, err := loginTicket.Encode()
+	encodedTicket, err := e.TOTPCodec.EncodeLoginTicket(loginTicket)
 	if err != nil {
 		log.Error().Err(err).Msg("could not encode login ticket")
 		http.Error(w, "could not encode login ticket", http.StatusInternalServerError)
@@ -228,7 +228,7 @@ func (e *Env) handleTotpEnableSubmission(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	enrollmentTicket, err := totp2.DecodeEnrollmentTicket(encodedTicket)
+	enrollmentTicket, err := e.TOTPCodec.DecodeEnrollmentTicket(encodedTicket)
 	if err != nil {
 		log.Error().Err(err).Msg("could not decode enrollment ticket")
 		http.Error(w, "enrollment ticket is not decodable", http.StatusBadRequest)
@@ -291,7 +291,7 @@ func (e *Env) renderSetupPage(w http.ResponseWriter, r *http.Request, errorMessa
 
 	if oldTicket := r.FormValue(totpEnrollmentTicketFieldName); oldTicket != "" {
 		var decoded totp2.EnrollmentTicket
-		decoded, err = totp2.DecodeEnrollmentTicket(oldTicket)
+		decoded, err = e.TOTPCodec.DecodeEnrollmentTicket(oldTicket)
 		if err != nil {
 			log.Warn().Err(err).Msg("enrollment ticket already exists, but ignoring")
 		} else {
@@ -327,7 +327,7 @@ func (e *Env) renderSetupPage(w http.ResponseWriter, r *http.Request, errorMessa
 	}
 
 	ticket := totp2.GenerateEnrollmentTicket(u.Id, seed.Secret())
-	encoded, err := ticket.Encode()
+	encoded, err := e.TOTPCodec.EncodeEnrollmentTicket(ticket)
 	if err != nil {
 		log.Error().Err(err).Msg("could not generate enrollment ticket")
 		http.Error(w, "could not generate enrollment ticket", http.StatusInternalServerError)

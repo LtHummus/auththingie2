@@ -21,6 +21,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/mocks"
+	"github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -282,6 +283,9 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 	v.SetDefault(argon.SaltLengthKey, argon.DefaultSaltLength)
 	v.SetDefault(argon.KeyLengthKey, argon.DefaultKeyLength)
 
+	totpCodec, err := totp.NewTicketCodec(bytes.Repeat([]byte{3}, 32))
+	require.NoError(t, err)
+
 	return a, db, ll, pwv, mruriv, v, &Env{
 		Database:             db,
 		Analyzer:             a,
@@ -291,6 +295,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 		RedirectURLValidator: mruriv,
 		Configuration:        v,
 		SessionCodec:         makeTestSessionCodec(),
+		TOTPCodec:            totpCodec,
 	}
 }
 
