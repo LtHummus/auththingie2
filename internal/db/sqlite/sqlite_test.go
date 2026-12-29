@@ -20,6 +20,7 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/argon"
 	"github.com/lthummus/auththingie2/internal/config"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -509,4 +510,82 @@ func TestFlags(t *testing.T) {
 		assert.Equal(t, curr.flags, d)
 	}
 
+}
+
+func TestSQLite_CreateOIDCClient(t *testing.T) {
+	db := buildTestDatabase(t)
+
+	t.Run("basic case", func(t *testing.T) {
+		c := &oidc.Client{
+			Name:            "my-test-client",
+			SecretHash:      "some-pw-hash",
+			SecretTimestamp: time.Now(),
+		}
+
+		err := db.CreateOIDCClient(t.Context(), c)
+		assert.NoError(t, err)
+
+		rtc, err := db.GetOIDCClientByID(t.Context(), c.ID)
+		assert.NoError(t, err)
+
+		assert.Equal(t, "my-test-client", rtc.Name)
+		assert.Equal(t, "some-pw-hash", rtc.SecretHash)
+		assert.WithinDuration(t, time.Now(), rtc.SecretTimestamp, 1*time.Second)
+		assert.Equal(t, true, rtc.Enabled)
+		assert.Equal(t, false, rtc.AllowAllUsers)
+		assert.Empty(t, rtc.RedirectURIs)
+		assert.Empty(t, rtc.AllowedRoles)
+		assert.Empty(t, rtc.ExposedRoles)
+
+		assert.Len(t, rtc.Scopes, 1)
+		assert.Equal(t, "openid", rtc.Scopes[0])
+
+		assert.WithinDuration(t, time.Now(), rtc.CreatedAt, 1*time.Second)
+		assert.WithinDuration(t, time.Now(), rtc.UpdatedAt, 1*time.Second)
+	})
+}
+
+func TestSQLite_SaveOIDCClient(t *testing.T) {
+	db := buildTestDatabase(t)
+
+	t.Run("basic case", func(t *testing.T) {
+		c := &oidc.Client{
+			Name:            "my-test-client",
+			SecretHash:      "some-pw-hash",
+			SecretTimestamp: time.Now(),
+		}
+
+		c2 := &oidc.Client{
+			Name:            "a-second-client",
+			SecretHash:      "another-hash",
+			SecretTimestamp: time.Now(),
+		}
+
+		err := db.CreateOIDCClient(t.Context(), c)
+		require.NoError(t, err)
+
+		err = db.CreateOIDCClient(t.Context(), c2)
+		require.NoError(t, err)
+
+		rtc, err := db.GetOIDCClientByID(t.Context(), c.ID)
+		require.NoError(t, err)
+
+		rtc.AllowedRoles = append(rtc.AllowedRoles, "test_role")
+		rtc.RedirectURIs = append(rtc.RedirectURIs, "https://something.example.com/oauth2/callback")
+
+		err = db.SaveOIDCClient(t.Context(), rtc)
+		require.NoError(t, err)
+
+		rtc1, err := db.GetOIDCClientByID(t.Context(), c.ID)
+		require.NoError(t, err)
+		rtc2, err := db.GetOIDCClientByID(t.Context(), c2.ID)
+		require.NoError(t, err)
+
+		assert.Empty(t, rtc2.RedirectURIs)
+		require.Len(t, rtc1.RedirectURIs, 1)
+		require.Len(t, rtc1.AllowedRoles, 1)
+
+		assert.Equal(t, "test_role", rtc1.AllowedRoles[0])
+		assert.Equal(t, "https://something.example.com/oauth2/callback", rtc1.RedirectURIs[0])
+	})
 }

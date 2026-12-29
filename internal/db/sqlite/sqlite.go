@@ -21,6 +21,7 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -626,4 +627,131 @@ func (s *SQLite) GetKeyDerivationParams(ctx context.Context) ([]byte, int, error
 	}
 
 	return salt, iterations, nil
+}
+
+func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidc.Client) error {
+	generatedUuid := uuid.NewString()
+	now := time.Now().Unix()
+
+	_, err := s.db.ExecContext(ctx, "INSERT INTO oidc_clients (id, name, secret_hash, secret_timestamp, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6)",
+		generatedUuid,
+		client.Name,
+		client.SecretHash,
+		client.SecretTimestamp.Unix(),
+		now,
+		now,
+	)
+
+	if err != nil {
+		return err
+	}
+
+	client.ID = generatedUuid
+
+	return nil
+}
+
+func (s *SQLite) SaveOIDCClient(ctx context.Context, client *oidc.Client) error {
+	_, err := s.db.ExecContext(ctx, "UPDATE oidc_clients SET name = $1, secret_hash = $2, secret_timestamp = $3, enabled = $4, allow_all_users = $5, redirect_uris = $6, allowed_roles = $7, exposed_roles = $8, scopes = $9, updated_at = $10 WHERE id = $11",
+		client.Name, client.SecretHash, client.SecretTimestamp.Unix(), encodeBool(client.Enabled), encodeBool(client.AllowAllUsers), encodeStringArray(client.RedirectURIs), encodeStringArray(client.AllowedRoles), encodeStringArray(client.ExposedRoles), encodeStringArray(client.Scopes), time.Now().Unix(), client.ID)
+
+	return err
+}
+
+func encodeBool(x bool) int {
+	if x {
+		return 1
+	}
+
+	return 0
+}
+
+func encodeStringArray(x []string) string {
+	ret, err := json.Marshal(x)
+	if err != nil {
+		log.Panic().Err(err).Msg("failed to marshal a string array!?")
+	}
+
+	return string(ret)
+}
+
+func decodeStringArray(raw string) ([]string, error) {
+	var ret []string
+	err := json.Unmarshal([]byte(raw), &ret)
+	if err != nil {
+		return nil, fmt.Errorf("could not decode JSON string array: %w", err)
+	}
+
+	return ret, nil
+}
+
+func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error) {
+	var name string
+	var secretHash string
+	var secretTimestamp int64
+	var enabled int
+	var allowAllUsers int
+	var redirectURIsRaw string
+	var allowedRolesRaw string
+	var exposedRolesRaw string
+	var scopesRaw string
+	var createdAt int64
+	var updatedAt int64
+
+	err := s.db.QueryRowContext(ctx, "SELECT name, secret_hash, secret_timestamp, enabled, allow_all_users, redirect_uris, allowed_roles, exposed_roles, scopes, created_at, updated_at FROM oidc_clients WHERE id = $1", id).Scan(
+		&name,
+		&secretHash,
+		&secretTimestamp,
+		&enabled,
+		&allowAllUsers,
+		&redirectURIsRaw,
+		&allowedRolesRaw,
+		&exposedRolesRaw,
+		&scopesRaw,
+		&createdAt,
+		&updatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			log.Debug().Str("id", id).Msg("oidc client not found")
+			return nil, nil
+		}
+
+		return nil, err
+	}
+
+	redirectURIs, err := decodeStringArray(redirectURIsRaw)
+	if err != nil {
+		return nil, fmt.Errorf("could not decode redirect URIs: %w", err)
+	}
+
+	allowedRoles, err := decodeStringArray(allowedRolesRaw)
+	if err != nil {
+		return nil, fmt.Errorf("could not decode allowed roles; %w", err)
+	}
+
+	exposedRoles, err := decodeStringArray(exposedRolesRaw)
+	if err != nil {
+		return nil, fmt.Errorf("could not decode exposed roles: %w", err)
+	}
+
+	scopes, err := decodeStringArray(scopesRaw)
+	if err != nil {
+		return nil, fmt.Errorf("could not decode scopes: %w", err)
+	}
+
+	return &oidc.Client{
+		ID:              id,
+		Name:            name,
+		SecretHash:      secretHash,
+		SecretTimestamp: time.Unix(secretTimestamp, 0),
+		Enabled:         enabled == 1,
+		AllowAllUsers:   allowAllUsers == 1,
+		RedirectURIs:    redirectURIs,
+		AllowedRoles:    allowedRoles,
+		ExposedRoles:    exposedRoles,
+		Scopes:          scopes,
+		CreatedAt:       time.Unix(createdAt, 0),
+		UpdatedAt:       time.Unix(updatedAt, 0),
+	}, nil
 }

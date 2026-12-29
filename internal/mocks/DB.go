@@ -8,6 +8,7 @@ import (
 	"context"
 
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/user"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -79,6 +80,63 @@ func (_c *MockDB_Close_Call) Return(err error) *MockDB_Close_Call {
 }
 
 func (_c *MockDB_Close_Call) RunAndReturn(run func() error) *MockDB_Close_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateOIDCClient provides a mock function for the type MockDB
+func (_mock *MockDB) CreateOIDCClient(ctx context.Context, client *oidc.Client) error {
+	ret := _mock.Called(ctx, client)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateOIDCClient")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.Client) error); ok {
+		r0 = returnFunc(ctx, client)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockDB_CreateOIDCClient_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateOIDCClient'
+type MockDB_CreateOIDCClient_Call struct {
+	*mock.Call
+}
+
+// CreateOIDCClient is a helper method to define mock.On call
+//   - ctx context.Context
+//   - client *oidc.Client
+func (_e *MockDB_Expecter) CreateOIDCClient(ctx interface{}, client interface{}) *MockDB_CreateOIDCClient_Call {
+	return &MockDB_CreateOIDCClient_Call{Call: _e.mock.On("CreateOIDCClient", ctx, client)}
+}
+
+func (_c *MockDB_CreateOIDCClient_Call) Run(run func(ctx context.Context, client *oidc.Client)) *MockDB_CreateOIDCClient_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *oidc.Client
+		if args[1] != nil {
+			arg1 = args[1].(*oidc.Client)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_CreateOIDCClient_Call) Return(err error) *MockDB_CreateOIDCClient_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockDB_CreateOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *oidc.Client) error) *MockDB_CreateOIDCClient_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -456,6 +514,7 @@ func (_c *MockDB_GetAllUsers_Call) RunAndReturn(run func(ctx context.Context) ([
 	return _c
 }
 
+<<<<<<< HEAD
 // GetKeyDerivationParams provides a mock function for the type MockDB
 func (_mock *MockDB) GetKeyDerivationParams(ctx context.Context) ([]byte, int, error) {
 	ret := _mock.Called(ctx)
@@ -502,24 +561,86 @@ func (_e *MockDB_Expecter) GetKeyDerivationParams(ctx interface{}) *MockDB_GetKe
 }
 
 func (_c *MockDB_GetKeyDerivationParams_Call) Run(run func(ctx context.Context)) *MockDB_GetKeyDerivationParams_Call {
+=======
+// GetOIDCClientByID provides a mock function for the type MockDB
+func (_mock *MockDB) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetOIDCClientByID")
+	}
+
+	var r0 *oidc.Client
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*oidc.Client, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *oidc.Client); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*oidc.Client)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockDB_GetOIDCClientByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOIDCClientByID'
+type MockDB_GetOIDCClientByID_Call struct {
+	*mock.Call
+}
+
+// GetOIDCClientByID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockDB_Expecter) GetOIDCClientByID(ctx interface{}, id interface{}) *MockDB_GetOIDCClientByID_Call {
+	return &MockDB_GetOIDCClientByID_Call{Call: _e.mock.On("GetOIDCClientByID", ctx, id)}
+}
+
+func (_c *MockDB_GetOIDCClientByID_Call) Run(run func(ctx context.Context, id string)) *MockDB_GetOIDCClientByID_Call {
+>>>>>>> 88a4cdd (some database groundwork)
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
+<<<<<<< HEAD
 		run(
 			arg0,
+=======
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+>>>>>>> 88a4cdd (some database groundwork)
 		)
 	})
 	return _c
 }
 
+<<<<<<< HEAD
 func (_c *MockDB_GetKeyDerivationParams_Call) Return(bytes []byte, n int, err error) *MockDB_GetKeyDerivationParams_Call {
 	_c.Call.Return(bytes, n, err)
 	return _c
 }
 
 func (_c *MockDB_GetKeyDerivationParams_Call) RunAndReturn(run func(ctx context.Context) ([]byte, int, error)) *MockDB_GetKeyDerivationParams_Call {
+=======
+func (_c *MockDB_GetOIDCClientByID_Call) Return(client *oidc.Client, err error) *MockDB_GetOIDCClientByID_Call {
+	_c.Call.Return(client, err)
+	return _c
+}
+
+func (_c *MockDB_GetOIDCClientByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*oidc.Client, error)) *MockDB_GetOIDCClientByID_Call {
+>>>>>>> 88a4cdd (some database groundwork)
 	_c.Call.Return(run)
 	return _c
 }
@@ -779,6 +900,63 @@ func (_c *MockDB_SaveCredentialForUser_Call) Return(err error) *MockDB_SaveCrede
 }
 
 func (_c *MockDB_SaveCredentialForUser_Call) RunAndReturn(run func(ctx context.Context, userId string, credential *webauthn.Credential) error) *MockDB_SaveCredentialForUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SaveOIDCClient provides a mock function for the type MockDB
+func (_mock *MockDB) SaveOIDCClient(ctx context.Context, client *oidc.Client) error {
+	ret := _mock.Called(ctx, client)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveOIDCClient")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.Client) error); ok {
+		r0 = returnFunc(ctx, client)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockDB_SaveOIDCClient_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveOIDCClient'
+type MockDB_SaveOIDCClient_Call struct {
+	*mock.Call
+}
+
+// SaveOIDCClient is a helper method to define mock.On call
+//   - ctx context.Context
+//   - client *oidc.Client
+func (_e *MockDB_Expecter) SaveOIDCClient(ctx interface{}, client interface{}) *MockDB_SaveOIDCClient_Call {
+	return &MockDB_SaveOIDCClient_Call{Call: _e.mock.On("SaveOIDCClient", ctx, client)}
+}
+
+func (_c *MockDB_SaveOIDCClient_Call) Run(run func(ctx context.Context, client *oidc.Client)) *MockDB_SaveOIDCClient_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *oidc.Client
+		if args[1] != nil {
+			arg1 = args[1].(*oidc.Client)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_SaveOIDCClient_Call) Return(err error) *MockDB_SaveOIDCClient_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockDB_SaveOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *oidc.Client) error) *MockDB_SaveOIDCClient_Call {
 	_c.Call.Return(run)
 	return _c
 }

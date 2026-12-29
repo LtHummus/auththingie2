@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -32,4 +33,8 @@ type DB interface {
 	SetUserEnabled(ctx context.Context, userId string, enabled bool) error
 
 	GetKeyDerivationParams(ctx context.Context) ([]byte, int, error)
+
+	CreateOIDCClient(ctx context.Context, client *oidc.Client) error
+	SaveOIDCClient(ctx context.Context, client *oidc.Client) error
+	GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error)
 }
