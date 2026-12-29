@@ -26,4 +26,6 @@ CREATE TABLE
                      updated_at INTEGER NOT NULL
 );
 
+CREATE UNIQUE INDEX oidc_clients_name_uindex ON oidc_clients(name);
+
 ALTER TABLE users ADD COLUMN email TEXT;

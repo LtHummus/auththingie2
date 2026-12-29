@@ -37,4 +37,5 @@ type DB interface {
 	CreateOIDCClient(ctx context.Context, client *oidc.Client) error
 	SaveOIDCClient(ctx context.Context, client *oidc.Client) error
 	GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error)
+	GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error)
 }

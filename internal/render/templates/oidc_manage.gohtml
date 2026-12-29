@@ -1,0 +1,55 @@
+{{template "base.gohtml"}}
+
+{{define "title"}}Manage OIDC Settings{{end}}
+
+{{define "content"}}
+    <div id="manage-oidc-container", class="at-page">
+        <hgroup>
+            <h1>Manage OIDC Settings</h1>
+            <h2>Sometimes applications just want a shiny JWT to know who you are...</h2>
+        </hgroup>
+
+        <nav aria-label="breadcrumb">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin">Admin Control Panel</a></li>
+                <li>Manage OIDC Settings</li>
+            </ul>
+        </nav>
+
+        <article id="clients-section">
+            <header>
+                <strong>Clients</strong>
+            </header>
+
+            {{ if .Clients }}
+                <figure>
+                    <table role="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {{ range .Clients }}
+                            <tr>
+                                <td>{{ .ID }}</td>
+                                <td>{{ .Name }}</td>
+                                <td><a href="/admin/oidc/manage/clients/{{ .ID }}">Edit Client</a></td>
+                            </tr>
+                        {{ end }}
+                        </tbody>
+                    </table>
+                </figure>
+            {{ else }}
+                <p class="at-empty">There are no clients yet. Maybe add one?</p>
+            {{ end }}
+
+            <footer>
+                <a href="/admin/oidc/manage/clients/create" role="button">Create A Client</a>
+            </footer>
+        </article>
+    </div>
+{{end}}

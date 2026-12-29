@@ -50,4 +50,9 @@ const (
 	ConfigKeyDisbaleBasicAuth = "security.disable_basic_auth"
 
 	ConfigKeyHideAdminMessages = "unsafe_hide_admin_messages"
+
+	ConfigKeyOIDCEnabled       = "oidc.enabled"
+	ConfigKeyOIDCIssuer        = "oidc.issuer"
+	ConfigKeyIDTokenLifetime   = "oidc.id_token_lifetime"
+	ConfigKeyAccessKeyLifetime = "oidc.access_token_lifetime"
 )

@@ -21,6 +21,11 @@ const (
 	secretBytes       = secretEntropyBits / 8
 )
 
+type ClientSummary struct {
+	ID   string
+	Name string
+}
+
 type Client struct {
 	ID              string
 	Name            string

@@ -755,3 +755,28 @@ func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client
 		UpdatedAt:       time.Unix(updatedAt, 0),
 	}, nil
 }
+
+func (s *SQLite) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT id, name FROM oidc_clients ORDER BY name")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var ret []oidc.ClientSummary
+	for rows.Next() {
+		var cs oidc.ClientSummary
+		err = rows.Scan(&cs.ID, &cs.Name)
+		if err != nil {
+			return nil, err
+		}
+
+		ret = append(ret, cs)
+	}
+
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+
+	return ret, nil
+}

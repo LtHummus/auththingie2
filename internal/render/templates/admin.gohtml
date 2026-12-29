@@ -151,5 +151,21 @@
 
             <div id="test-result"></div>
         </article>
+
+        {{ if .OIDCEnabled }}
+            <article id="oidc-config-button">
+                <header>
+                    <strong>OIDC Configuration</strong>
+                </header>
+
+                <p>
+                    Some apps refuse to be cool and use forward auth headers. Fine, whatever. AuthThingie 2 can also act as an OpenID Provider.
+                </p>
+
+                <footer>
+                    <a href="/admin/oidc/manage" role="button">Manage OIDC Settings</a>
+                </footer>
+            </article>
+        {{ end }}
     </div>
 {{end}}

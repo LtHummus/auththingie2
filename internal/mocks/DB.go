@@ -645,6 +645,68 @@ func (_c *MockDB_GetOIDCClientByID_Call) RunAndReturn(run func(ctx context.Conte
 	return _c
 }
 
+// GetOIDCClientIDsAndNames provides a mock function for the type MockDB
+func (_mock *MockDB) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error) {
+	ret := _mock.Called(ctx)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetOIDCClientIDsAndNames")
+	}
+
+	var r0 []oidc.ClientSummary
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]oidc.ClientSummary, error)); ok {
+		return returnFunc(ctx)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []oidc.ClientSummary); ok {
+		r0 = returnFunc(ctx)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]oidc.ClientSummary)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockDB_GetOIDCClientIDsAndNames_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOIDCClientIDsAndNames'
+type MockDB_GetOIDCClientIDsAndNames_Call struct {
+	*mock.Call
+}
+
+// GetOIDCClientIDsAndNames is a helper method to define mock.On call
+//   - ctx context.Context
+func (_e *MockDB_Expecter) GetOIDCClientIDsAndNames(ctx interface{}) *MockDB_GetOIDCClientIDsAndNames_Call {
+	return &MockDB_GetOIDCClientIDsAndNames_Call{Call: _e.mock.On("GetOIDCClientIDsAndNames", ctx)}
+}
+
+func (_c *MockDB_GetOIDCClientIDsAndNames_Call) Run(run func(ctx context.Context)) *MockDB_GetOIDCClientIDsAndNames_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_GetOIDCClientIDsAndNames_Call) Return(clientSummarys []oidc.ClientSummary, err error) *MockDB_GetOIDCClientIDsAndNames_Call {
+	_c.Call.Return(clientSummarys, err)
+	return _c
+}
+
+func (_c *MockDB_GetOIDCClientIDsAndNames_Call) RunAndReturn(run func(ctx context.Context) ([]oidc.ClientSummary, error)) *MockDB_GetOIDCClientIDsAndNames_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserByGuid provides a mock function for the type MockDB
 func (_mock *MockDB) GetUserByGuid(ctx context.Context, guid string) (*user.User, error) {
 	ret := _mock.Called(ctx, guid)

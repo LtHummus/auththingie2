@@ -12,15 +12,18 @@ import (
 
 	"github.com/rs/zerolog/log"
 
+	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/rules"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
 type adminParams struct {
-	Users []*user.AdminListUser
-	Rules []*rules.DisplayableRule
+	Users       []*user.AdminListUser
+	Rules       []*rules.DisplayableRule
+	OIDCEnabled bool
 }
 
 type ruleTestParams struct {
@@ -292,8 +295,9 @@ func (e *Env) HandleAdminPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Render(w, "admin.gohtml", adminParams{
-		Users: allUsers,
-		Rules: allRules,
+		Users:       allUsers,
+		Rules:       allRules,
+		OIDCEnabled: e.Configuration.GetBool(config.ConfigKeyOIDCEnabled),
 	})
 }
 
@@ -493,4 +497,30 @@ func (e *Env) HandleUserDisableEnable(w http.ResponseWriter, r *http.Request) {
 		Disabled bool
 	}{userId, !shouldEnable}
 	render.Render(w, "account_disable_switch.gohtml", params)
+}
+
+type oidcManageParams struct {
+	Clients []oidc.ClientSummary
+}
+
+func (e *Env) HandleOIDCManage(w http.ResponseWriter, r *http.Request) {
+	u := session.GetUserFromRequest(r)
+	if u == nil || !u.Admin {
+		http.Error(w, "you must be an admin to access this page", http.StatusUnauthorized)
+		return
+	}
+
+	if !e.Configuration.GetBool(config.ConfigKeyOIDCEnabled) {
+		http.Error(w, "oidc is disabled", http.StatusConflict)
+		return
+	}
+
+	allClients, err := e.Database.GetOIDCClientIDsAndNames(r.Context())
+	if err != nil {
+		log.Error().Err(err).Msg("could not get OIDC client summaries")
+		http.Error(w, "could not query for OIDC client summaries", http.StatusInternalServerError)
+		return
+	}
+
+	render.Render(w, "oidc_manage.gohtml", oidcManageParams{Clients: allClients})
 }
