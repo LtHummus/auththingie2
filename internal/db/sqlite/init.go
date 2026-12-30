@@ -18,7 +18,7 @@ import (
 //go:embed migrations/*
 var migrations embed.FS
 
-const latestVersion = 4
+const latestVersion = 5
 
 func migrateDatabase(db *sql.DB) error {
 	d, err := iofs.New(migrations, "migrations")

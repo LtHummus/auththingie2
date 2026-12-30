@@ -514,7 +514,6 @@ func (_c *MockDB_GetAllUsers_Call) RunAndReturn(run func(ctx context.Context) ([
 	return _c
 }
 
-<<<<<<< HEAD
 // GetKeyDerivationParams provides a mock function for the type MockDB
 func (_mock *MockDB) GetKeyDerivationParams(ctx context.Context) ([]byte, int, error) {
 	ret := _mock.Called(ctx)
@@ -561,7 +560,28 @@ func (_e *MockDB_Expecter) GetKeyDerivationParams(ctx interface{}) *MockDB_GetKe
 }
 
 func (_c *MockDB_GetKeyDerivationParams_Call) Run(run func(ctx context.Context)) *MockDB_GetKeyDerivationParams_Call {
-=======
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_GetKeyDerivationParams_Call) Return(bytes []byte, n int, err error) *MockDB_GetKeyDerivationParams_Call {
+	_c.Call.Return(bytes, n, err)
+	return _c
+}
+
+func (_c *MockDB_GetKeyDerivationParams_Call) RunAndReturn(run func(ctx context.Context) ([]byte, int, error)) *MockDB_GetKeyDerivationParams_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetOIDCClientByID provides a mock function for the type MockDB
 func (_mock *MockDB) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error) {
 	ret := _mock.Called(ctx, id)
@@ -603,16 +623,11 @@ func (_e *MockDB_Expecter) GetOIDCClientByID(ctx interface{}, id interface{}) *M
 }
 
 func (_c *MockDB_GetOIDCClientByID_Call) Run(run func(ctx context.Context, id string)) *MockDB_GetOIDCClientByID_Call {
->>>>>>> 88a4cdd (some database groundwork)
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-<<<<<<< HEAD
-		run(
-			arg0,
-=======
 		var arg1 string
 		if args[1] != nil {
 			arg1 = args[1].(string)
@@ -620,27 +635,17 @@ func (_c *MockDB_GetOIDCClientByID_Call) Run(run func(ctx context.Context, id st
 		run(
 			arg0,
 			arg1,
->>>>>>> 88a4cdd (some database groundwork)
 		)
 	})
 	return _c
 }
 
-<<<<<<< HEAD
-func (_c *MockDB_GetKeyDerivationParams_Call) Return(bytes []byte, n int, err error) *MockDB_GetKeyDerivationParams_Call {
-	_c.Call.Return(bytes, n, err)
-	return _c
-}
-
-func (_c *MockDB_GetKeyDerivationParams_Call) RunAndReturn(run func(ctx context.Context) ([]byte, int, error)) *MockDB_GetKeyDerivationParams_Call {
-=======
 func (_c *MockDB_GetOIDCClientByID_Call) Return(client *oidc.Client, err error) *MockDB_GetOIDCClientByID_Call {
 	_c.Call.Return(client, err)
 	return _c
 }
 
 func (_c *MockDB_GetOIDCClientByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*oidc.Client, error)) *MockDB_GetOIDCClientByID_Call {
->>>>>>> 88a4cdd (some database groundwork)
 	_c.Call.Return(run)
 	return _c
 }
