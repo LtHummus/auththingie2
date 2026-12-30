@@ -524,3 +524,82 @@ func (e *Env) HandleOIDCManage(w http.ResponseWriter, r *http.Request) {
 
 	render.Render(w, "oidc_manage.gohtml", oidcManageParams{Clients: allClients})
 }
+
+type oidcClientCreateParams struct {
+	Error      string
+	ClientName string
+}
+
+func (e *Env) HandleOIDCClientCreateGet(w http.ResponseWriter, r *http.Request) {
+	u := session.GetUserFromRequest(r)
+	if u == nil || !u.Admin {
+		http.Error(w, "you must be an admin to access this page", http.StatusUnauthorized)
+		return
+	}
+
+	if !e.Configuration.GetBool(config.ConfigKeyOIDCEnabled) {
+		http.Error(w, "oidc is disabled", http.StatusConflict)
+		return
+	}
+
+	render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{})
+}
+
+type oidcClientCreateSuccess struct {
+	ClientID     string
+	ClientSecret string
+}
+
+func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request) {
+	u := session.GetUserFromRequest(r)
+	if u == nil || !u.Admin {
+		http.Error(w, "you must be an admin to access this page", http.StatusUnauthorized)
+		return
+	}
+
+	if !e.Configuration.GetBool(config.ConfigKeyOIDCEnabled) {
+		http.Error(w, "oidc is disabled", http.StatusConflict)
+		return
+	}
+
+	err := r.ParseForm()
+	if err != nil {
+		log.Error().Err(err).Msg("could not parse OIDC Client create form")
+		http.Error(w, "could not parse OIDC client create form", http.StatusBadRequest)
+		return
+	}
+
+	clientName := strings.TrimSpace(r.FormValue("client-name"))
+	if clientName == "" {
+		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+			Error: "Client Name can not be empty",
+		})
+		return
+	}
+
+	client, secret, err := oidc.NewOIDCClient(clientName)
+	if err != nil {
+		log.Error().Err(err).Msg("could not create client structure")
+		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+			Error:      fmt.Sprintf("error creating client structure: %s", err.Error()),
+			ClientName: clientName,
+		})
+		return
+	}
+
+	err = e.Database.CreateOIDCClient(r.Context(), client)
+	if err != nil {
+		log.Error().Err(err).Msg("could not store client in database")
+		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+			Error:      fmt.Sprintf("error put client in database: %s", err.Error()),
+			ClientName: clientName,
+		})
+		return
+	}
+
+	render.Render(w, "oidc_client_create_success.gohtml", oidcClientCreateSuccess{
+		ClientID:     client.ID,
+		ClientSecret: secret,
+	})
+
+}

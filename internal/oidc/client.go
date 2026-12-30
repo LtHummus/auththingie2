@@ -41,6 +41,20 @@ type Client struct {
 	UpdatedAt       time.Time
 }
 
+func NewOIDCClient(name string) (*Client, string, error) {
+	c := &Client{
+		Name:    name,
+		Enabled: true,
+	}
+
+	secret, err := c.GenerateSecret()
+	if err != nil {
+		return nil, "", err
+	}
+
+	return c, secret, nil
+}
+
 func (c *Client) GenerateSecret() (string, error) {
 	b := make([]byte, secretBytes)
 	_, err := io.ReadFull(rand.Reader, b)

@@ -141,6 +141,38 @@
     margin-bottom: 2rem;
 }
 
+.oidc-credential-copy {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+.oidc-credentials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.oidc-credential-copy > input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    margin-bottom: 0;
+}
+
+.oidc-credential-copy > button {
+    flex: 0 0 auto;
+    width: auto;
+    margin-bottom: 0;
+    padding-inline: 0.75rem;
+}
+
+.oidc-credential-copy svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+}
+
 .at-page nav[aria-label="breadcrumb"] {
     margin-top: -1rem;
     margin-bottom: 1.5rem;

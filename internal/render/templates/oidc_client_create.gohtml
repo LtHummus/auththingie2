@@ -1,0 +1,41 @@
+{{template "base.gohtml"}}
+
+{{define "title"}}Manage OIDC Settings{{end}}
+
+{{define "content"}}
+    <div id="manage-oidc-container" class="at-page">
+        <hgroup>
+            <h1>Create an OIDC Client</h1>
+            <h2>Tell me who I should tell about you</h2>
+        </hgroup>
+
+        <nav aria-label="breadcrumb">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin">Admin Control Panel</a></li>
+                <li><a href="/admin/oidc/manage">Manage OIDC Settings</a></li>
+                <li>Create an OIDC Client</li>
+            </ul>
+        </nav>
+
+        {{ if .Error }}
+            <div class="error-box">
+                {{ .Error }}
+            </div>
+        {{ end }}
+
+        <article id="clients-section">
+            <form action="/admin/oidc/manage/clients/create" method="post">
+                <fieldset>
+                    <label for="client-name">Client Name
+                        <input type="text" id="client-name" name="client-name" required value="{{ .ClientName }}" autocomplete="off" />
+                    </label>
+                    <small>This doesn't have much of an effect. Just for your own keeping track.</small>
+                </fieldset>
+
+                <input type="submit" value="Create Client" />
+                <small>We will automatically generate a Client ID and Client Secret for you</small>
+            </form>
+        </article>
+    </div>
+{{end}}

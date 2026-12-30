@@ -1,0 +1,52 @@
+{{template "base.gohtml" .}}
+
+{{define "oidc-copy-icon"}}
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+    </svg>
+{{end}}
+
+{{define "title"}}Manage OIDC Settings{{end}}
+
+{{define "content"}}
+    <div id="manage-oidc-container" class="at-page">
+        <hgroup>
+            <h1>Create an OIDC Client</h1>
+            <h2>Tell me who I should tell about you</h2>
+        </hgroup>
+
+        <nav aria-label="breadcrumb">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin">Admin Control Panel</a></li>
+                <li><a href="/admin/oidc/manage">Manage OIDC Settings</a></li>
+                <li>Create an OIDC Client</li>
+            </ul>
+        </nav>
+
+        <article id="clients-section">
+            <div class="oidc-credentials-grid">
+                <div>
+                    <label for="client-id">Client ID:</label>
+                    <div class="oidc-credential-copy" role="group">
+                        <input id="client-id" type="text" value="{{ .ClientID }}" readonly>
+                        <button type="button" class="secondary outline" data-copy="client-id"
+                                aria-label="Copy client ID">{{template "oidc-copy-icon"}}</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="client-secret">Client Secret:</label>
+                    <div class="oidc-credential-copy" role="group">
+                        <input id="client-secret" type="text" value="{{ .ClientSecret }}" readonly>
+                        <button type="button" class="secondary outline" data-copy="client-secret"
+                                aria-label="Copy client secret">{{template "oidc-copy-icon"}}</button>
+                    </div>
+                    <small>Copy this now, it won't be shown again</small>
+                </div>
+            </div>
+            <small role="status" id="copy-status"></small>
+        </article>
+    </div>
+{{end}}
