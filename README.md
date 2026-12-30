@@ -93,8 +93,8 @@ server:
   auth_url: https://auth.example.com
   domain: example.com
   port: 9000
-  secret_key: some-strong-secret-key-that-is-the-root-of-all-other-keys-make-this-strong # either this or secret_key_path needs to be specified
-  secret_key_path: /a/path/to/a/file/containing/the/secret
+  secret_key: some-strong-secret-key-that-is-the-root-of-all-other-keys-make-this-strong
+  # secret_key_path: /a/path/to/a/file/containing/the/secret     # either this or secret_key needs to be specified
 ```
 
 * The `db` section describes your backing database. Right now the only `kind` we support is `sqlite` and `file` should point to your SQLite database.

@@ -32,7 +32,7 @@ func (c *TicketCodec) encode(ticket any, kind []byte) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("totp: encode: could not marshal JSON: %w", err)
 	}
-	sealed := c.cipher.Seal(nil, nil, payload, kind)
+	sealed := c.cipher.Seal(nil, nil, payload, kind) // #nosec G407 -- NewGCMWithRandomNonce generates a nonce internally
 	return base64.RawURLEncoding.EncodeToString(sealed), nil
 }
 

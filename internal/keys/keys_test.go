@@ -87,6 +87,14 @@ func TestGetRootSecret(t *testing.T) {
 		assert.Equal(t, "my-test-secret", s)
 	})
 
+	t.Run("reject all whitespace in explicit secret", func(t *testing.T) {
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKey, "    ")
+
+		_, err := getRootSecret(v)
+		require.Error(t, err)
+	})
+
 	t.Run("nothing specified", func(t *testing.T) {
 		v := viper.New()
 

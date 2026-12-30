@@ -62,7 +62,7 @@ func CheckSecretKeyEntropy(secret string) error {
 
 func getRootSecret(v *viper.Viper) (string, error) {
 	if secretKeyPath := v.GetString(config.ConfigKeyServerSecretKeyPath); secretKeyPath != "" {
-		secretBytes, err := os.ReadFile(secretKeyPath)
+		secretBytes, err := os.ReadFile(secretKeyPath) // #nosec G304 -- specified by server owner and used to read secrets
 		if err != nil {
 			return "", fmt.Errorf("keys: getRootSecret: could not read secret file: %w", err)
 		}
@@ -76,6 +76,12 @@ func getRootSecret(v *viper.Viper) (string, error) {
 		log.Info().Str("secret_key_path", secretKeyPath).Msg("loading root secret")
 		return secretString, nil
 	} else if secret := v.GetString(config.ConfigKeyServerSecretKey); secret != "" {
+		secret = strings.TrimSpace(secret)
+		if len(secret) == 0 {
+			log.Error().Msg("secret_key in config file is empty")
+			return "", fmt.Errorf("keys: getRootSecret: secret can not be empty")
+		}
+
 		log.Info().Msg("loading root secret from config file")
 		return secret, nil
 	}
