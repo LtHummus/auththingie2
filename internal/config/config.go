@@ -163,6 +163,11 @@ func ValidateConfig() []string {
 		errorsFound = append(errorsFound, fmt.Sprintf("invalid `%s`; must be `sqlite`", ConfigKeyDBKind))
 	}
 
+	if viper.GetString(ConfigKeyServerSecretKey) == "" && viper.GetString(ConfigKeyServerSecretKeyPath) == "" {
+		log.Error().Msgf("one of %s or %s must be set", ConfigKeyServerSecretKey, ConfigKeyServerSecretKeyPath)
+		errorsFound = append(errorsFound, fmt.Sprintf("one of %s or %s must be set", ConfigKeyServerSecretKey, ConfigKeyServerSecretKeyPath))
+	}
+
 	authURL := viper.GetString(ConfigKeyServerAuthURL)
 	if authURL == "" {
 		log.Error().Msgf("%s is not set", ConfigKeyServerAuthURL)

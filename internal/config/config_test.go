@@ -28,10 +28,51 @@ db:
 server:
     auth_url: https://auth.example.com
     domain: example.com
+    secret_key: foo
 `)
 
 		errors := ValidateConfig()
 		assert.Empty(t, errors)
+	})
+
+	t.Run("missing secret key and path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 1)
+
+		assert.Equal(t, "one of server.secret_key or server.secret_key_path must be set", errors[0])
+	})
+
+	t.Run("no error when missing key but have path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+    secret_key_path: /tmp/whatever
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 0)
+	})
+
+	t.Run("no error when have key but no path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+    secret_key: hello-world
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 0)
 	})
 
 	t.Run("wrong db kind", func(t *testing.T) {
@@ -41,6 +82,7 @@ db:
 server:
     auth_url: https://auth.example.com
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -54,6 +96,7 @@ db:
     kind: sqlite
 server:
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -68,6 +111,7 @@ db:
 server:
     auth_url: :aaa
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -81,6 +125,7 @@ db:
     kind: sqlite
 server:
     auth_url: https://auth.example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -94,6 +139,7 @@ db:
     kind: mysql
 server:
     auth_url: :bad
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 3)

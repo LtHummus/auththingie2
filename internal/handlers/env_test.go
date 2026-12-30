@@ -255,10 +255,6 @@ var (
 	}
 )
 
-func setupSalts(t *testing.T) {
-	// nop for now
-}
-
 func makeTestSessionCodec() *securecookie.SecureCookie {
 	return securecookie.New(bytes.Repeat([]byte{1}, 32), bytes.Repeat([]byte{2}, 32))
 }

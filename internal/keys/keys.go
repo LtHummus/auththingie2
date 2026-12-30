@@ -96,6 +96,14 @@ func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
 		log.Warn().Err(err).Msg("please use a more secure secret key. Add more letters, numbers, and symbols")
 	}
 
+	if len(salt) < 16 {
+		log.Warn().Msg("salt (from database) should be at least 16 bytes")
+	}
+
+	if iterations < 600000 {
+		log.Warn().Msg("iteration count (from database) should be at least 600000")
+	}
+
 	rootKey, err := pbkdf2.Key(sha256.New, serverSecret, salt, iterations, KeySize)
 	if err != nil {
 		return ret, fmt.Errorf("keys: Derive: could not derive root key: %w", err)
