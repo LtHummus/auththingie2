@@ -33,7 +33,7 @@ CREATE TABLE oidc_signing_keys (
     algorithm TEXT NOT NULL,
     private_key BLOB,
     public_key BLOB NOT NULL,
-    create_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
     retired_at INTEGER,
     expires_at INTEGER,
 
