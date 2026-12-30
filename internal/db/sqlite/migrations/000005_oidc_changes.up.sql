@@ -28,4 +28,19 @@ CREATE TABLE
 
 CREATE UNIQUE INDEX oidc_clients_name_uindex ON oidc_clients(name);
 
+CREATE TABLE oidc_signing_keys (
+    id TEXT PRIMARY KEY NOT NULL,
+    algorithm TEXT NOT NULL,
+    private_key BLOB,
+    public_key BLOB NOT NULL,
+    create_at INTEGER NOT NULL,
+    retired_at INTEGER,
+    expires_at INTEGER,
+
+    CHECK ((retired_at IS NULL AND private_key IS NOT NULL) OR (retired_at IS NOT NULL AND private_key IS NULL)),
+    CHECK ((retired_at IS NULL AND expires_at IS NULL) OR (retired_at IS NOT NULL AND expires_at IS NOT NULL AND expires_at > retired_at))
+);
+
+CREATE UNIQUE INDEX oidc_single_active_signing_key ON oidc_signing_keys ((1)) WHERE retired_at IS NULL;
+
 ALTER TABLE users ADD COLUMN email TEXT;
