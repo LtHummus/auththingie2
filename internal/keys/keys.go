@@ -100,6 +100,7 @@ func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
 	if err != nil {
 		return ret, fmt.Errorf("keys: Derive: could not derive root key: %w", err)
 	}
+	defer clear(rootKey)
 
 	ret.CookieEncryption, err = hkdf.Key(sha256.New, rootKey, nil, CookieEncryption, KeySize)
 	if err != nil {
@@ -114,10 +115,6 @@ func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
 	ret.TOTPEncryption, err = hkdf.Key(sha256.New, rootKey, nil, TOTPEncryption, KeySize)
 	if err != nil {
 		return Keys{}, fmt.Errorf("keys: Derive: could not derive TOTP encryption key: %w", err)
-	}
-
-	for i := range rootKey {
-		rootKey[i] = 0
 	}
 
 	return ret, nil

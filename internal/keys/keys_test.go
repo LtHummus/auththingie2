@@ -3,6 +3,8 @@ package keys
 import (
 	"bytes"
 	"encoding/hex"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -72,4 +74,90 @@ func Test_calcEntropy(t *testing.T) {
 			assert.InDelta(t, curr.ExpectedOutput, calcEntropy(curr.Input), 0.0001)
 		})
 	}
+}
+
+func TestGetRootSecret(t *testing.T) {
+	t.Run("explicitly specified in config", func(t *testing.T) {
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKey, "my-test-secret")
+
+		s, err := getRootSecret(v)
+		require.NoError(t, err)
+
+		assert.Equal(t, "my-test-secret", s)
+	})
+
+	t.Run("nothing specified", func(t *testing.T) {
+		v := viper.New()
+
+		s, err := getRootSecret(v)
+		assert.Empty(t, s)
+		assert.Error(t, err)
+	})
+
+	t.Run("simple file", func(t *testing.T) {
+		tempFilename := filepath.Join(t.TempDir(), "secure-secret")
+		if err := os.WriteFile(tempFilename, []byte("some-secret"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKeyPath, tempFilename)
+
+		s, err := getRootSecret(v)
+		require.NoError(t, err)
+		assert.Equal(t, "some-secret", s)
+	})
+
+	t.Run("strip ending newline", func(t *testing.T) {
+		tempFilename := filepath.Join(t.TempDir(), "secure-secret")
+		if err := os.WriteFile(tempFilename, []byte("another-secret\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKeyPath, tempFilename)
+
+		s, err := getRootSecret(v)
+		require.NoError(t, err)
+		assert.Equal(t, "another-secret", s)
+	})
+
+	t.Run("file takes precedence", func(t *testing.T) {
+		tempFilename := filepath.Join(t.TempDir(), "secure-secret")
+		if err := os.WriteFile(tempFilename, []byte("i-want-this-secret"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKeyPath, tempFilename)
+		v.Set(config.ConfigKeyServerSecretKey, "not-this-one")
+
+		s, err := getRootSecret(v)
+		require.NoError(t, err)
+		assert.Equal(t, "i-want-this-secret", s)
+	})
+
+	t.Run("all whitespace in file", func(t *testing.T) {
+		tempFilename := filepath.Join(t.TempDir(), "secure-secret")
+		if err := os.WriteFile(tempFilename, []byte("   \t   \n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKeyPath, tempFilename)
+
+		s, err := getRootSecret(v)
+		require.Error(t, err)
+		assert.Empty(t, s)
+	})
+
+	t.Run("secret file does not exist", func(t *testing.T) {
+		v := viper.New()
+		v.Set(config.ConfigKeyServerSecretKeyPath, "/tmp/this/file/does/not/exist")
+
+		s, err := getRootSecret(v)
+		require.Error(t, err)
+		assert.Empty(t, s)
+	})
 }
