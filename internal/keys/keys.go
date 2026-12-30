@@ -6,7 +6,9 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"os"
+	"strings"
 
+	"github.com/rs/zerolog/log"
 	"github.com/spf13/viper"
 
 	"github.com/lthummus/auththingie2/internal/config"
@@ -28,13 +30,21 @@ type Keys struct {
 
 func getRootSecret(v *viper.Viper) (string, error) {
 	if secretKeyPath := v.GetString(config.ConfigKeyServerSecretKeyPath); secretKeyPath != "" {
-		f, err := os.ReadFile(secretKeyPath)
+		secretBytes, err := os.ReadFile(secretKeyPath)
 		if err != nil {
 			return "", fmt.Errorf("keys: getRootSecret: could not read secret file: %w", err)
 		}
 
-		return string(f), nil
+		secretString := strings.TrimSpace(string(secretBytes))
+		if len(secretString) == 0 {
+			log.Error().Str("secret_key_path", secretKeyPath).Msg("key file does not contain valid server secret")
+			return "", fmt.Errorf("keys: getRootSecret: secret can not be empty")
+		}
+
+		log.Info().Str("secret_key_path", secretKeyPath).Msg("loading root secret")
+		return secretString, nil
 	} else if secret := v.GetString(config.ConfigKeyServerSecretKey); secret != "" {
+		log.Info().Msg("loading root secret from config file")
 		return secret, nil
 	}
 

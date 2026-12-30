@@ -127,7 +127,7 @@ func RunServer() {
 		PasswordValidator:    pwv,
 		RedirectURLValidator: ruriv,
 		Configuration:        cfg,
-		SessionCodec:         securecookie.New(derivedKeys.CookieEncryption, derivedKeys.CookieSigning),
+		SessionCodec:         securecookie.New(derivedKeys.CookieSigning, derivedKeys.CookieEncryption),
 		TOTPCodec:            tc,
 	}
 	log.Info().Msg("services initialized")

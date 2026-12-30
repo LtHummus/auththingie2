@@ -5,7 +5,6 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/rs/zerolog/log"
 
@@ -58,7 +57,7 @@ var _ migrate.Logger = (*migrationLogger)(nil)
 type migrationLogger struct{}
 
 func (m *migrationLogger) Printf(format string, v ...interface{}) {
-	log.Printf(strings.TrimSpace(format), v...)
+	log.Info().Str("source", "migration").Msgf(format, v)
 }
 
 func (m *migrationLogger) Verbose() bool {
