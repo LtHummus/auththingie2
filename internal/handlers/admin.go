@@ -527,8 +527,9 @@ func (e *Env) HandleOIDCManage(w http.ResponseWriter, r *http.Request) {
 }
 
 type oidcClientCreateParams struct {
-	Error      string
-	ClientName string
+	Error       string
+	ClientName  string
+	RedirectURI string
 }
 
 func (e *Env) HandleOIDCClientCreateGet(w http.ResponseWriter, r *http.Request) {
@@ -571,19 +572,34 @@ func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request)
 	}
 
 	clientName := strings.TrimSpace(r.FormValue("client-name"))
+	redirectURL := strings.TrimSpace(r.FormValue("redirect-uri"))
+
 	if clientName == "" {
 		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
-			Error: "Client Name can not be empty",
+			Error:       "Client Name can not be empty",
+			RedirectURI: redirectURL,
+			ClientName:  clientName,
 		})
 		return
 	}
 
-	client, secret, err := oidc.NewOIDCClient(clientName)
+	err = oidc.ValidateURI(redirectURL)
+	if err != nil {
+		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+			Error:       err.Error(),
+			RedirectURI: redirectURL,
+			ClientName:  clientName,
+		})
+		return
+	}
+
+	client, secret, err := oidc.NewOIDCClient(clientName, redirectURL)
 	if err != nil {
 		log.Error().Err(err).Msg("could not create client structure")
 		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
-			Error:      fmt.Sprintf("error creating client structure: %s", err.Error()),
-			ClientName: clientName,
+			Error:       fmt.Sprintf("error creating client structure: %s", err.Error()),
+			RedirectURI: redirectURL,
+			ClientName:  clientName,
 		})
 		return
 	}
@@ -593,13 +609,15 @@ func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request)
 		log.Error().Err(err).Msg("could not store client in database")
 		if errors.Is(err, sqlite3.ErrConstraintUnique) {
 			render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
-				Error:      fmt.Sprintf("Client name %s is already in use", clientName),
-				ClientName: clientName,
+				Error:       fmt.Sprintf("Client name %s is already in use", clientName),
+				RedirectURI: redirectURL,
+				ClientName:  clientName,
 			})
 		} else {
 			render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
-				Error:      fmt.Sprintf("error put client in database: %s", err.Error()),
-				ClientName: clientName,
+				Error:       fmt.Sprintf("error put client in database: %s", err.Error()),
+				RedirectURI: redirectURL,
+				ClientName:  clientName,
 			})
 		}
 		return

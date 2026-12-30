@@ -7,7 +7,10 @@ import (
 	"encoding/base32"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
+	"net/url"
+	"strings"
 	"time"
 )
 
@@ -41,10 +44,49 @@ type Client struct {
 	UpdatedAt       time.Time
 }
 
-func NewOIDCClient(name string) (*Client, string, error) {
+func ValidateURI(rawURI string) error {
+	u, err := url.Parse(rawURI)
+	if err != nil {
+		return fmt.Errorf("invalid redirect URI: %w", err)
+	}
+
+	if !u.IsAbs() || u.Hostname() == "" {
+		return errors.New("redirect URI must be an absolute URL with a hostname")
+	}
+
+	if u.Scheme != "https" {
+		return errors.New("redirect URI must use HTTPS")
+	}
+
+	if u.User != nil {
+		return errors.New("redirect URI must not contain user info")
+	}
+
+	if u.Fragment != "" {
+		return errors.New("redirect URI can not contain a fragment")
+	}
+
+	if strings.Contains(u.Hostname(), "*") {
+		return errors.New("redirect URI can not be a wildcarded domain")
+	}
+
+	if strings.ContainsAny(rawURI, "\n\t\r\\") {
+		return errors.New("redirect URI contains invalid characters")
+	}
+
+	return nil
+}
+
+func NewOIDCClient(name string, redirectURI string) (*Client, string, error) {
+	err := ValidateURI(redirectURI)
+	if err != nil {
+		return nil, "", err
+	}
+
 	c := &Client{
-		Name:    name,
-		Enabled: true,
+		Name:         name,
+		Enabled:      true,
+		RedirectURIs: []string{redirectURI},
 	}
 
 	secret, err := c.GenerateSecret()

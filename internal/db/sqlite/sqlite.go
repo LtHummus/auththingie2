@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/base64"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -633,11 +633,12 @@ func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidc.Client) erro
 	generatedUuid := uuid.NewString()
 	now := time.Now().Unix()
 
-	_, err := s.db.ExecContext(ctx, "INSERT INTO oidc_clients (id, name, secret_hash, secret_timestamp, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6)",
+	_, err := s.db.ExecContext(ctx, "INSERT INTO oidc_clients (id, name, secret_hash, secret_timestamp, redirect_uris, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
 		generatedUuid,
 		client.Name,
 		client.SecretHash,
 		client.SecretTimestamp.Unix(),
+		encodeStringArray(client.RedirectURIs),
 		now,
 		now,
 	)

@@ -31,6 +31,11 @@
                         <input type="text" id="client-name" name="client-name" required value="{{ .ClientName }}" autocomplete="off" />
                     </label>
                     <small>This doesn't have much of an effect. Just for your own keeping track.</small>
+                    <label for="redirect-uri">Redirect URI
+                        <input type="text" id="redirect-uri" name="redirect-uri" required value="{{ .RedirectURI }}" autocomplete="url" />
+                    </label>
+                    <small>Just one to start (don't get greedy!). You can add more later if needed</small>
+
                 </fieldset>
 
                 <input type="submit" value="Create Client" />
