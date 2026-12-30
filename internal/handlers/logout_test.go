@@ -5,16 +5,13 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gorilla/securecookie"
 	"github.com/stretchr/testify/assert"
 
 	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
 )
 
 func TestEnv_HandleLogout(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Run("clobber session", func(t *testing.T) {
@@ -35,7 +32,7 @@ func TestEnv_HandleLogout(t *testing.T) {
 		// check for two cookies -- session
 		assert.Len(t, resp.Cookies(), 1)
 
-		sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+		sc := makeTestSessionCodec()
 		var sessionCookieData string
 		for _, curr := range resp.Cookies() {
 			if curr.Name == session2.SessionCookieName {

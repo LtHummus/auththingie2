@@ -20,7 +20,6 @@ import (
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/notices"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
 	"github.com/lthummus/auththingie2/internal/trueip"
 )
 
@@ -71,7 +70,6 @@ func (e *Env) HandleDebug(w http.ResponseWriter, r *http.Request) {
 	configTable.AppendRows([]table.Row{
 		{"Config File", e.Configuration.ConfigFileUsed()},
 		{"TLS Enabled", e.Configuration.GetBool(config.ConfigKeyServerTLSEnabled)},
-		{"Salt File Path", salt.GetSaltPath()},
 	})
 	absDbFile, err := filepath.Abs(e.Configuration.GetString(config.ConfigKeyDBFile))
 	if err != nil {
@@ -93,7 +91,6 @@ func (e *Env) HandleDebug(w http.ResponseWriter, r *http.Request) {
 		{"ENVIRONMENT", os.Getenv("ENVIRONMENT")},
 		{"DEBUG_LOG", os.Getenv("DEBUG_LOG")},
 		{"ENABLE_DEBUG_PAGE", os.Getenv("ENABLE_DEBUG_PAGE")},
-		{"SALT_FILE", os.Getenv("SALT_FILE")},
 	})
 
 	cookieList := make([]string, 0)

@@ -3,63 +3,72 @@ package totp
 import (
 	"crypto/aes"
 	"crypto/cipher"
-	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
-	"io"
-
-	"github.com/lthummus/auththingie2/internal/salt"
 )
 
-func encrypt(payload []byte, kind []byte) (string, error) {
-	block, err := aes.NewCipher(salt.GenerateEncryptionKey())
-	if err != nil {
-		return "", fmt.Errorf("totp: encrypt: could not initialze AES: %w", err)
-	}
-
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return "", fmt.Errorf("totp: encrypt: could not initialze AEAD: %w", err)
-	}
-
-	nonce := make([]byte, gcm.NonceSize())
-	if _, err = io.ReadFull(rand.Reader, nonce); err != nil {
-		return "", fmt.Errorf("totp: encrypt: could not generate nonce: %w", err)
-	}
-
-	ciphertext := gcm.Seal(nil, nonce, payload, kind)
-	completePayload := append(nonce, ciphertext...)
-
-	return base64.RawURLEncoding.EncodeToString(completePayload), nil
+type TicketCodec struct {
+	cipher cipher.AEAD
 }
 
-func decrypt(encodedCiphertext string, kind []byte) ([]byte, error) {
-	bulkCiphertext, err := base64.RawURLEncoding.DecodeString(encodedCiphertext)
+func NewTicketCodec(key []byte) (*TicketCodec, error) {
+	block, err := aes.NewCipher(key)
 	if err != nil {
-		return nil, fmt.Errorf("totp: decrypt: could not decode base64: %w", err)
+		return nil, fmt.Errorf("totp: NewTicketCodec: could not initialize AES: %w", err)
 	}
-
-	block, err := aes.NewCipher(salt.GenerateEncryptionKey())
+	aead, err := cipher.NewGCMWithRandomNonce(block)
 	if err != nil {
-		return nil, fmt.Errorf("totp: decrypt: could not initialize AES: %w", err)
+		return nil, fmt.Errorf("totp: NewTicketCodec: could not initialize GCM: %w", err)
 	}
 
-	gcm, err := cipher.NewGCM(block)
+	return &TicketCodec{
+		cipher: aead,
+	}, nil
+}
+
+func (c *TicketCodec) encode(ticket any, kind []byte) (string, error) {
+	payload, err := json.Marshal(ticket)
 	if err != nil {
-		return nil, fmt.Errorf("totp: decrypt: could not initialize AEAD: %w", err)
+		return "", fmt.Errorf("totp: encode: could not marshal JSON: %w", err)
 	}
+	sealed := c.cipher.Seal(nil, nil, payload, kind) // #nosec G407 -- NewGCMWithRandomNonce generates a nonce internally
+	return base64.RawURLEncoding.EncodeToString(sealed), nil
+}
 
-	if len(bulkCiphertext) < gcm.NonceSize() {
-		return nil, fmt.Errorf("totp: decrypt: ciphertext too short")
-	}
-
-	nonce := bulkCiphertext[:gcm.NonceSize()]
-	ciphertext := bulkCiphertext[gcm.NonceSize():]
-
-	decoded, err := gcm.Open(nil, nonce, ciphertext, kind)
+func (c *TicketCodec) decode(input string, kind []byte, dest any) error {
+	sealed, err := base64.RawURLEncoding.DecodeString(input)
 	if err != nil {
-		return nil, fmt.Errorf("totp: decrypt: could not decrypt: %w", err)
+		return fmt.Errorf("totp: decode: could not decode base64 ticket string: %w", err)
 	}
 
-	return decoded, nil
+	payload, err := c.cipher.Open(nil, nil, sealed, kind)
+	if err != nil {
+		return fmt.Errorf("totp: decode: could not decrypt ticket: %w", err)
+	}
+	err = json.Unmarshal(payload, dest)
+	if err != nil {
+		return fmt.Errorf("totp: decode: could not unmarshal ticket: %w", err)
+	}
+	return nil
+}
+
+func (c *TicketCodec) EncodeLoginTicket(t LoginTicket) (string, error) {
+	return c.encode(t, loginKind)
+}
+
+func (c *TicketCodec) DecodeLoginTicket(encoded string) (LoginTicket, error) {
+	var t LoginTicket
+	err := c.decode(encoded, loginKind, &t)
+	return t, err
+}
+
+func (c *TicketCodec) EncodeEnrollmentTicket(t EnrollmentTicket) (string, error) {
+	return c.encode(t, enrollmentKind)
+}
+
+func (c *TicketCodec) DecodeEnrollmentTicket(encoded string) (EnrollmentTicket, error) {
+	var t EnrollmentTicket
+	err := c.decode(encoded, enrollmentKind, &t)
+	return t, err
 }

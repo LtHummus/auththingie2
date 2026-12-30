@@ -10,17 +10,20 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gorilla/securecookie"
+
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db/sqlite"
 	"github.com/lthummus/auththingie2/internal/debugsignals"
 	"github.com/lthummus/auththingie2/internal/ftue"
 	"github.com/lthummus/auththingie2/internal/handlers"
+	"github.com/lthummus/auththingie2/internal/keys"
 	"github.com/lthummus/auththingie2/internal/loginlimit"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/rules"
-	"github.com/lthummus/auththingie2/internal/salt"
+	"github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/trueip"
 
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -42,8 +45,6 @@ func RunServer() {
 	}
 
 	cfg := viper.GetViper()
-
-	salt.CheckOrMakeSalt()
 
 	configErrors := config.ValidateConfig()
 	if configErrors != nil {
@@ -104,6 +105,20 @@ func RunServer() {
 	ll := loginlimit.NewInMemoryLimiter(cfg)
 	pwv := pwvalidate.NewValidator(database, ll, cfg)
 
+	salt, iterations, err := database.GetKeyDerivationParams(context.Background())
+	if err != nil {
+		log.Fatal().Err(err).Msg("could not get key derivation parameters")
+	}
+	derivedKeys, err := keys.Derive(cfg, salt, iterations)
+	if err != nil {
+		log.Fatal().Err(err).Msgf("could not derive encryption keys")
+	}
+
+	tc, err := totp.NewTicketCodec(derivedKeys.TOTPEncryption)
+	if err != nil {
+		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
+	}
+
 	e := handlers.Env{
 		Analyzer:             f,
 		Database:             database,
@@ -112,6 +127,8 @@ func RunServer() {
 		PasswordValidator:    pwv,
 		RedirectURLValidator: ruriv,
 		Configuration:        cfg,
+		SessionCodec:         securecookie.New(derivedKeys.CookieSigning, derivedKeys.CookieEncryption),
+		TOTPCodec:            tc,
 	}
 	log.Info().Msg("services initialized")
 

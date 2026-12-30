@@ -1,6 +1,7 @@
 package totp
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
@@ -9,7 +10,8 @@ import (
 )
 
 func TestLoginTicket(t *testing.T) {
-	setupSalts(t)
+	tc, err := NewTicketCodec(bytes.Repeat([]byte{3}, 32))
+	require.NoError(t, err)
 
 	t.Run("generate a ticket", func(t *testing.T) {
 		lt := GenerateLoginTicket("aaa", "bbbb")
@@ -21,10 +23,10 @@ func TestLoginTicket(t *testing.T) {
 	t.Run("generate, encode and then decode", func(t *testing.T) {
 		lt := GenerateLoginTicket("abcdefg", "https://example.com")
 
-		encoded, err := lt.Encode()
+		encoded, err := tc.EncodeLoginTicket(lt)
 		require.NoError(t, err)
 
-		decoded, err := DecodeLoginTicket(encoded)
+		decoded, err := tc.DecodeLoginTicket(encoded)
 		require.NoError(t, err)
 
 		assert.Equal(t, "abcdefg", decoded.UserID)
@@ -34,10 +36,10 @@ func TestLoginTicket(t *testing.T) {
 
 	t.Run("fail to decode a non-login ticket", func(t *testing.T) {
 		et := GenerateEnrollmentTicket("sampleuser", "AAAAAAA")
-		encoded, err := et.Encode()
+		encoded, err := tc.EncodeEnrollmentTicket(et)
 		require.NoError(t, err)
 
-		_, err = DecodeLoginTicket(encoded)
+		_, err = tc.DecodeLoginTicket(encoded)
 		assert.Error(t, err)
 	})
 }

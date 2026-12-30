@@ -1,7 +1,6 @@
 package config
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 
@@ -29,10 +28,51 @@ db:
 server:
     auth_url: https://auth.example.com
     domain: example.com
+    secret_key: foo
 `)
 
 		errors := ValidateConfig()
 		assert.Empty(t, errors)
+	})
+
+	t.Run("missing secret key and path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 1)
+
+		assert.Equal(t, "one of server.secret_key or server.secret_key_path must be set", errors[0])
+	})
+
+	t.Run("no error when missing key but have path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+    secret_key_path: /tmp/whatever
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 0)
+	})
+
+	t.Run("no error when have key but no path", func(t *testing.T) {
+		prepareViper(t, `
+db:
+    kind: sqlite
+server:
+    auth_url: https://auth.example.com
+    domain: example.com
+    secret_key: hello-world
+`)
+		errors := ValidateConfig()
+		assert.Len(t, errors, 0)
 	})
 
 	t.Run("wrong db kind", func(t *testing.T) {
@@ -42,6 +82,7 @@ db:
 server:
     auth_url: https://auth.example.com
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -55,6 +96,7 @@ db:
     kind: sqlite
 server:
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -69,6 +111,7 @@ db:
 server:
     auth_url: :aaa
     domain: example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -82,6 +125,7 @@ db:
     kind: sqlite
 server:
     auth_url: https://auth.example.com
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 1)
@@ -95,6 +139,7 @@ db:
     kind: mysql
 server:
     auth_url: :bad
+    secret_key: foo
 `)
 		errors := ValidateConfig()
 		assert.Len(t, errors, 3)
@@ -237,49 +282,6 @@ func TestCleanupDefaultArgon(t *testing.T) {
 
 		assert.Len(t, everything, 1)
 	})
-}
-
-func Test_calcEntropy(t *testing.T) {
-	tests := []struct {
-		Input          string
-		ExpectedOutput float64
-	}{
-		{
-			Input:          "aaaaaaa",
-			ExpectedOutput: 0,
-		},
-		{
-			Input:          "1223334444",
-			ExpectedOutput: 1.84644,
-		},
-		{
-			Input:          "aaaabbbb",
-			ExpectedOutput: 1.0,
-		},
-		{
-			Input:          "aaaabbbbcccc",
-			ExpectedOutput: 1.584963,
-		},
-		{
-			Input:          "rT651=eUEc#t4$W",
-			ExpectedOutput: 3.906891,
-		},
-		{
-			Input:          "707638077379781",
-			ExpectedOutput: 2.472906,
-		},
-		{
-			Input:          "56swe4jCV4tEf7I",
-			ExpectedOutput: 3.773557,
-		},
-	}
-
-	for _, curr := range tests {
-		t.Run(curr.Input, func(t *testing.T) {
-			fmt.Printf("%f\n", calcEntropy(curr.Input))
-			assert.InDelta(t, curr.ExpectedOutput, calcEntropy(curr.Input), 0.0001)
-		})
-	}
 }
 
 func TestValidateAuthURL(t *testing.T) {

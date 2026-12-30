@@ -3,7 +3,6 @@ package config
 import (
 	"errors"
 	"fmt"
-	"math"
 	"net/url"
 	"os"
 	"sync"
@@ -16,10 +15,6 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/argon"
 	"github.com/lthummus/auththingie2/internal/notices"
-)
-
-const (
-	MinimumSatisfactoryBitsPerRuneForSecretKey float64 = 3.8
 )
 
 type UpdateListener func(event fsnotify.Event)
@@ -160,35 +155,6 @@ func RegisterForUpdates(listener UpdateListener) {
 	updateListeners = append(updateListeners, listener)
 }
 
-func calcEntropy(x string) float64 {
-	if len(x) == 0 {
-		return 0
-	}
-
-	runeFrequencies := make(map[rune]int)
-	for _, c := range x {
-		runeFrequencies[c]++
-	}
-
-	length := float64(len([]rune(x)))
-	var entropy float64
-	for _, qty := range runeFrequencies {
-		p := float64(qty) / length
-		entropy -= p * math.Log2(p)
-	}
-
-	return entropy
-}
-
-func CheckSecretKeyEntropy() error {
-	bitsPerCharEntropy := calcEntropy(viper.GetString(ConfigKeyServerSecretKey))
-	if bitsPerCharEntropy < MinimumSatisfactoryBitsPerRuneForSecretKey {
-		return fmt.Errorf("config: CheckSecretKeyEntropy: secret key is not complex enough. please add more spice to your key")
-	}
-
-	return nil
-}
-
 func ValidateConfig() []string {
 	var errorsFound []string
 
@@ -197,8 +163,9 @@ func ValidateConfig() []string {
 		errorsFound = append(errorsFound, fmt.Sprintf("invalid `%s`; must be `sqlite`", ConfigKeyDBKind))
 	}
 
-	if err := CheckSecretKeyEntropy(); err != nil {
-		log.Warn().Err(err).Msg("please use a more secure secret key. Add more letters, numbers, and symbols")
+	if viper.GetString(ConfigKeyServerSecretKey) == "" && viper.GetString(ConfigKeyServerSecretKeyPath) == "" {
+		log.Error().Msgf("one of %s or %s must be set", ConfigKeyServerSecretKey, ConfigKeyServerSecretKeyPath)
+		errorsFound = append(errorsFound, fmt.Sprintf("one of %s or %s must be set", ConfigKeyServerSecretKey, ConfigKeyServerSecretKeyPath))
 	}
 
 	authURL := viper.GetString(ConfigKeyServerAuthURL)

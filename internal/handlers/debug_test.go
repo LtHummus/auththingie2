@@ -11,7 +11,6 @@ import (
 )
 
 func TestEnv_HandleDebug(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
 	t.Setenv("ENVIRONMENT", "prod")

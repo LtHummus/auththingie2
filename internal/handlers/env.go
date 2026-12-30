@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/gorilla/securecookie"
 	"github.com/spf13/viper"
 
 	"github.com/lthummus/auththingie2/internal/config"
@@ -14,6 +15,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
+	"github.com/lthummus/auththingie2/internal/totp"
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/rs/zerolog/log"
@@ -29,6 +31,8 @@ type Env struct {
 	PasswordValidator    pwvalidate.PasswordValidator
 	RedirectURLValidator redirects.Validator
 	Configuration        *viper.Viper
+	SessionCodec         *securecookie.SecureCookie
+	TOTPCodec            *totp.TicketCodec
 }
 
 const (
@@ -94,7 +98,7 @@ func (e *Env) BuildRouter() http.Handler {
 
 	mux.HandleFunc("/", e.HandleIndex)
 
-	sessionMiddleware := session.NewMiddleware(mux, e.Database, e.Configuration)
+	sessionMiddleware := session.NewMiddleware(mux, e.Database, e.Configuration, e.SessionCodec)
 
 	cop := http.NewCrossOriginProtection()
 	cop.AddInsecureBypassPattern("/forward")

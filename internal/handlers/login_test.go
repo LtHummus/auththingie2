@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gorilla/securecookie"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
@@ -19,15 +18,12 @@ import (
 	"github.com/lthummus/auththingie2/internal/notices"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/render"
-	"github.com/lthummus/auththingie2/internal/salt"
-	enrollment "github.com/lthummus/auththingie2/internal/totp"
 )
 
 func TestEnv_HandleLoginPage(t *testing.T) {
-	setupSalts(t)
 	render.Init()
 
-	sc := securecookie.New(salt.GenerateSigningKey(), salt.GenerateEncryptionKey())
+	sc := makeTestSessionCodec()
 
 	t.Run("render login page on GET", func(t *testing.T) {
 		_, _, _, _, ruriv, _, e := makeTestEnv(t)
@@ -245,7 +241,7 @@ func TestEnv_HandleLoginPage(t *testing.T) {
 		ticketMatches := loginTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		decoded, err := enrollment.DecodeLoginTicket(ticketMatches[1])
+		decoded, err := e.TOTPCodec.DecodeLoginTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleDisabledUserWithTOTP.Id, decoded.UserID)
@@ -409,7 +405,7 @@ func TestEnv_HandleLoginPage(t *testing.T) {
 		ticketMatches := loginTicketRegex.FindStringSubmatch(w.Body.String())
 		assert.Len(t, ticketMatches, 2)
 
-		ticket, err := enrollment.DecodeLoginTicket(ticketMatches[1])
+		ticket, err := e.TOTPCodec.DecodeLoginTicket(ticketMatches[1])
 		assert.NoError(t, err)
 
 		assert.Equal(t, sampleNonAdminWithTOTP.Id, ticket.UserID)

@@ -30,4 +30,6 @@ type DB interface {
 	UpdatePassword(ctx context.Context, user *user.User) error
 
 	SetUserEnabled(ctx context.Context, userId string, enabled bool) error
+
+	GetKeyDerivationParams(ctx context.Context) ([]byte, int, error)
 }
