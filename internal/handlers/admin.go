@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/mattn/go-sqlite3"
 	"github.com/rs/zerolog/log"
 
 	"github.com/lthummus/auththingie2/internal/config"
@@ -590,10 +591,17 @@ func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request)
 	err = e.Database.CreateOIDCClient(r.Context(), client)
 	if err != nil {
 		log.Error().Err(err).Msg("could not store client in database")
-		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
-			Error:      fmt.Sprintf("error put client in database: %s", err.Error()),
-			ClientName: clientName,
-		})
+		if errors.Is(err, sqlite3.ErrConstraintUnique) {
+			render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+				Error:      fmt.Sprintf("Client name %s is already in use", clientName),
+				ClientName: clientName,
+			})
+		} else {
+			render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
+				Error:      fmt.Sprintf("error put client in database: %s", err.Error()),
+				ClientName: clientName,
+			})
+		}
 		return
 	}
 
