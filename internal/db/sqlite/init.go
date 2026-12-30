@@ -57,7 +57,7 @@ var _ migrate.Logger = (*migrationLogger)(nil)
 type migrationLogger struct{}
 
 func (m *migrationLogger) Printf(format string, v ...interface{}) {
-	log.Info().Str("source", "migration").Msgf(format, v)
+	log.Info().Str("source", "migration").Msgf(format, v...)
 }
 
 func (m *migrationLogger) Verbose() bool {

@@ -5,6 +5,7 @@ import (
 	"crypto/pbkdf2"
 	"crypto/sha256"
 	"fmt"
+	"math"
 	"os"
 	"strings"
 
@@ -20,12 +21,43 @@ const (
 	TOTPEncryption   = "at2/totp/encryption/v1"
 
 	KeySize = 32
+
+	MinimumSatisfactoryBitsPerRuneForSecretKey float64 = 3.8
 )
 
 type Keys struct {
 	CookieEncryption []byte
 	CookieSigning    []byte
 	TOTPEncryption   []byte
+}
+
+func calcEntropy(x string) float64 {
+	if len(x) == 0 {
+		return 0
+	}
+
+	runeFrequencies := make(map[rune]int)
+	for _, c := range x {
+		runeFrequencies[c]++
+	}
+
+	length := float64(len([]rune(x)))
+	var entropy float64
+	for _, qty := range runeFrequencies {
+		p := float64(qty) / length
+		entropy -= p * math.Log2(p)
+	}
+
+	return entropy
+}
+
+func CheckSecretKeyEntropy(secret string) error {
+	bitsPerCharEntropy := calcEntropy(secret)
+	if bitsPerCharEntropy < MinimumSatisfactoryBitsPerRuneForSecretKey {
+		return fmt.Errorf("keys: CheckSecretKeyEntropy: secret key is not complex enough. please add more spice to your key")
+	}
+
+	return nil
 }
 
 func getRootSecret(v *viper.Viper) (string, error) {
@@ -57,6 +89,11 @@ func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
 	serverSecret, err := getRootSecret(v)
 	if err != nil {
 		return ret, err
+	}
+
+	err = CheckSecretKeyEntropy(serverSecret)
+	if err != nil {
+		log.Warn().Err(err).Msg("please use a more secure secret key. Add more letters, numbers, and symbols")
 	}
 
 	rootKey, err := pbkdf2.Key(sha256.New, serverSecret, salt, iterations, KeySize)
