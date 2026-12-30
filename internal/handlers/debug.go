@@ -91,7 +91,6 @@ func (e *Env) HandleDebug(w http.ResponseWriter, r *http.Request) {
 		{"ENVIRONMENT", os.Getenv("ENVIRONMENT")},
 		{"DEBUG_LOG", os.Getenv("DEBUG_LOG")},
 		{"ENABLE_DEBUG_PAGE", os.Getenv("ENABLE_DEBUG_PAGE")},
-		{"SALT_FILE", os.Getenv("SALT_FILE")},
 	})
 
 	cookieList := make([]string, 0)
