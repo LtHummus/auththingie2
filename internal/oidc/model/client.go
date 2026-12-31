@@ -30,18 +30,18 @@ type ClientSummary struct {
 }
 
 type Client struct {
-	ID              string
-	Name            string
-	SecretHash      string
-	SecretTimestamp time.Time
-	Enabled         bool
-	AllowAllUsers   bool
-	RedirectURIs    []string
-	AllowedRoles    []string
-	ExposedRoles    []string
-	Scopes          []string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	ID               string
+	Name             string
+	SecretHash       string
+	SecretTimestamp  time.Time
+	Enabled          bool
+	AllowAllUsers    bool
+	AllowedRedirects []string
+	AllowedRoles     []string
+	ExposedRoles     []string
+	Scopes           []string
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
 }
 
 func ValidateURI(rawURI string) error {
@@ -84,9 +84,9 @@ func NewOIDCClient(name string, redirectURI string) (*Client, string, error) {
 	}
 
 	c := &Client{
-		Name:         name,
-		Enabled:      true,
-		RedirectURIs: []string{redirectURI},
+		Name:             name,
+		Enabled:          true,
+		AllowedRedirects: []string{redirectURI},
 	}
 
 	secret, err := c.GenerateSecret()

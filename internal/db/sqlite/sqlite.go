@@ -638,7 +638,7 @@ func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidcmodel.Client)
 		client.Name,
 		client.SecretHash,
 		client.SecretTimestamp.Unix(),
-		encodeStringArray(client.RedirectURIs),
+		encodeStringArray(client.AllowedRedirects),
 		now,
 		now,
 	)
@@ -654,7 +654,7 @@ func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidcmodel.Client)
 
 func (s *SQLite) SaveOIDCClient(ctx context.Context, client *oidcmodel.Client) error {
 	_, err := s.db.ExecContext(ctx, "UPDATE oidc_clients SET name = $1, secret_hash = $2, secret_timestamp = $3, enabled = $4, allow_all_users = $5, redirect_uris = $6, allowed_roles = $7, exposed_roles = $8, scopes = $9, updated_at = $10 WHERE id = $11",
-		client.Name, client.SecretHash, client.SecretTimestamp.Unix(), encodeBool(client.Enabled), encodeBool(client.AllowAllUsers), encodeStringArray(client.RedirectURIs), encodeStringArray(client.AllowedRoles), encodeStringArray(client.ExposedRoles), encodeStringArray(client.Scopes), time.Now().Unix(), client.ID)
+		client.Name, client.SecretHash, client.SecretTimestamp.Unix(), encodeBool(client.Enabled), encodeBool(client.AllowAllUsers), encodeStringArray(client.AllowedRedirects), encodeStringArray(client.AllowedRoles), encodeStringArray(client.ExposedRoles), encodeStringArray(client.Scopes), time.Now().Unix(), client.ID)
 
 	return err
 }
@@ -742,18 +742,18 @@ func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidcmodel.C
 	}
 
 	return &oidcmodel.Client{
-		ID:              id,
-		Name:            name,
-		SecretHash:      secretHash,
-		SecretTimestamp: time.Unix(secretTimestamp, 0),
-		Enabled:         enabled == 1,
-		AllowAllUsers:   allowAllUsers == 1,
-		RedirectURIs:    redirectURIs,
-		AllowedRoles:    allowedRoles,
-		ExposedRoles:    exposedRoles,
-		Scopes:          scopes,
-		CreatedAt:       time.Unix(createdAt, 0),
-		UpdatedAt:       time.Unix(updatedAt, 0),
+		ID:               id,
+		Name:             name,
+		SecretHash:       secretHash,
+		SecretTimestamp:  time.Unix(secretTimestamp, 0),
+		Enabled:          enabled == 1,
+		AllowAllUsers:    allowAllUsers == 1,
+		AllowedRedirects: redirectURIs,
+		AllowedRoles:     allowedRoles,
+		ExposedRoles:     exposedRoles,
+		Scopes:           scopes,
+		CreatedAt:        time.Unix(createdAt, 0),
+		UpdatedAt:        time.Unix(updatedAt, 0),
 	}, nil
 }
 

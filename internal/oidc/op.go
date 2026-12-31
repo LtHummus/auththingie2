@@ -18,6 +18,14 @@ func newZitadelProvider(storage op.Storage, issuer string, key [32]byte, keyId s
 	}
 
 	handler, err := op.NewProvider(cfg, storage, op.StaticIssuer(issuer), append([]op.Option{
+		op.WithCustomAuthEndpoint(op.NewEndpoint("oidc/authorize")),
+		op.WithCustomTokenEndpoint(op.NewEndpoint("oidc/token")),
+		op.WithCustomUserinfoEndpoint(op.NewEndpoint("oidc/userinfo")),
+		op.WithCustomRevocationEndpoint(op.NewEndpoint("oidc/revoke")),
+		op.WithCustomEndSessionEndpoint(op.NewEndpoint("oidc/logout")),
+		op.WithCustomKeysEndpoint(op.NewEndpoint("oidc/jwks")),
+		op.WithCustomIntrospectionEndpoint(op.NewEndpoint("oidc/introspect")),
+		op.WithCustomDeviceAuthorizationEndpoint(op.NewEndpoint("oidc/device")),
 		op.WithAllowInsecure(),
 	}, extraOptions...)...)
 	if err != nil {

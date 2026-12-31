@@ -129,7 +129,7 @@ func RunServer() {
 		if err != nil {
 			log.Fatal().Err(err).Msg("could not initialize OIDC Key encryptor")
 		}
-		oidcProvider, err = oidc.NewProvider(context.Background(), database, oidcEncryptor, [32]byte(derivedKeys.OIDCTokenEncryptionKey), cfg)
+		oidcProvider, err = oidc.NewProvider(context.Background(), database, database, oidcEncryptor, [32]byte(derivedKeys.OIDCTokenEncryptionKey), cfg)
 		if err != nil {
 			log.Fatal().Err(err).Msg("could not initialize OIDC provider")
 		}

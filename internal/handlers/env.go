@@ -100,11 +100,12 @@ func (e *Env) BuildRouter() http.Handler {
 	mux.HandleFunc("/webauthn/keys/{keyId}/edit", e.HandleWebAuthnEditKey)
 	mux.HandleFunc("/webauthn/keys", e.GetEnrolledPasskeyKeyIDs)
 
-	mux.Handle("/static/", render.StaticFSHandler())
-
 	if e.OIDCProvider != nil {
-		e.OIDCProvider.RegisterRoutes(mux)
+		mux.Handle("/.well-known/openid-configuration", e.OIDCProvider)
+		mux.Handle("/oidc/", e.OIDCProvider)
 	}
+
+	mux.Handle("/static/", render.StaticFSHandler())
 
 	mux.HandleFunc("/", e.HandleIndex)
 
@@ -115,6 +116,7 @@ func (e *Env) BuildRouter() http.Handler {
 	cop.AddInsecureBypassPattern("/auth")
 	cop.AddInsecureBypassPattern("/forbidden")
 	cop.AddInsecureBypassPattern("/disabled")
+	cop.AddInsecureBypassPattern("/oidc")
 
 	handler := cop.Handler(sessionMiddleware)
 

@@ -28,8 +28,13 @@ type KeyStore interface {
 	PutOIDCSigningKey(ctx context.Context, key *model.KeyRecord) error
 }
 
+type ClientStore interface {
+	GetOIDCClientByID(ctx context.Context, id string) (*model.Client, error)
+}
+
 type Provider struct {
 	keyStore            KeyStore
+	clientStore         ClientStore
 	encryptor           *encryption.Encryptor
 	activeKey           SigningKey
 	otherKeys           []SigningKey
@@ -37,6 +42,19 @@ type Provider struct {
 	idTokenLifetime     time.Duration
 	accessTokenLifetime time.Duration
 	zitadelProvider     *op.Provider
+}
+
+func (p *Provider) getClient(ctx context.Context, clientID string) (*model.Client, error) {
+	c, err := p.clientStore.GetOIDCClientByID(ctx, clientID)
+	if err != nil {
+		return nil, err
+	}
+
+	if c == nil || !c.Enabled {
+		return nil, fmt.Errorf("oidc: unknown or disabled client")
+	}
+
+	return c, nil
 }
 
 func (p *Provider) sortSigningKeys(keys []model.KeyRecord) error {
@@ -100,7 +118,7 @@ func (p *Provider) initializeOIDC(ctx context.Context) error {
 	return nil
 }
 
-func NewProvider(ctx context.Context, keyStore KeyStore, keyEncryptor *encryption.Encryptor, tokenKey [32]byte, v *viper.Viper) (*Provider, error) {
+func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore, keyEncryptor *encryption.Encryptor, tokenKey [32]byte, v *viper.Viper) (*Provider, error) {
 	idTokenLifetime := v.GetDuration(config.ConfigKeyIDTokenLifetime)
 	if idTokenLifetime == 0 {
 		idTokenLifetime = DefaultIDTokenLifetime
@@ -113,6 +131,7 @@ func NewProvider(ctx context.Context, keyStore KeyStore, keyEncryptor *encryptio
 
 	p := &Provider{
 		keyStore:            keyStore,
+		clientStore:         clientStore,
 		encryptor:           keyEncryptor,
 		issuer:              strings.TrimSpace(v.GetString(config.ConfigKeyOIDCIssuer)),
 		idTokenLifetime:     idTokenLifetime,
@@ -154,9 +173,4 @@ func (p *Provider) Health(ctx context.Context) error {
 
 func (p *Provider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.zitadelProvider.ServeHTTP(w, r)
-}
-
-func (p *Provider) RegisterRoutes(mux *http.ServeMux) {
-	mux.Handle("/.well-known/openid-configuration", p.zitadelProvider)
-	mux.Handle("/keys", p.zitadelProvider)
 }

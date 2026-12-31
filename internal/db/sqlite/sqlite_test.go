@@ -537,7 +537,7 @@ func TestSQLite_CreateOIDCClient(t *testing.T) {
 		assert.WithinDuration(t, time.Now(), rtc.SecretTimestamp, 1*time.Second)
 		assert.Equal(t, true, rtc.Enabled)
 		assert.Equal(t, false, rtc.AllowAllUsers)
-		assert.Empty(t, rtc.RedirectURIs)
+		assert.Empty(t, rtc.AllowedRedirects)
 		assert.Empty(t, rtc.AllowedRoles)
 		assert.Empty(t, rtc.ExposedRoles)
 
@@ -575,7 +575,7 @@ func TestSQLite_SaveOIDCClient(t *testing.T) {
 		require.NoError(t, err)
 
 		rtc.AllowedRoles = append(rtc.AllowedRoles, "test_role")
-		rtc.RedirectURIs = append(rtc.RedirectURIs, "https://something.example.com/oauth2/callback")
+		rtc.AllowedRedirects = append(rtc.AllowedRedirects, "https://something.example.com/oauth2/callback")
 
 		err = db.SaveOIDCClient(t.Context(), rtc)
 		require.NoError(t, err)
@@ -585,12 +585,12 @@ func TestSQLite_SaveOIDCClient(t *testing.T) {
 		rtc2, err := db.GetOIDCClientByID(t.Context(), c2.ID)
 		require.NoError(t, err)
 
-		assert.Empty(t, rtc2.RedirectURIs)
-		require.Len(t, rtc1.RedirectURIs, 1)
+		assert.Empty(t, rtc2.AllowedRedirects)
+		require.Len(t, rtc1.AllowedRedirects, 1)
 		require.Len(t, rtc1.AllowedRoles, 1)
 
 		assert.Equal(t, "test_role", rtc1.AllowedRoles[0])
-		assert.Equal(t, "https://something.example.com/oauth2/callback", rtc1.RedirectURIs[0])
+		assert.Equal(t, "https://something.example.com/oauth2/callback", rtc1.AllowedRedirects[0])
 	})
 }
 
