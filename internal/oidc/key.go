@@ -21,7 +21,7 @@ const (
 
 type SigningKey struct {
 	id         string
-	algorithm  string
+	keyType    string
 	privateKey *rsa.PrivateKey
 	publicKey  *rsa.PublicKey
 	createdAt  time.Time
@@ -50,7 +50,7 @@ func NewSigningKey(size int) (*SigningKey, error) {
 		id:         keyID(&pub),
 		privateKey: priv,
 		publicKey:  &pub,
-		algorithm:  KeyTypeRSA,
+		keyType:    KeyTypeRSA,
 		createdAt:  time.Now(),
 	}, nil
 }
@@ -58,15 +58,15 @@ func NewSigningKey(size int) (*SigningKey, error) {
 func FromKeyRecord(record *model.KeyRecord, encryptor *encryption.Encryptor) (*SigningKey, error) {
 	sk := &SigningKey{
 		id:        record.ID,
-		algorithm: record.Algorithm,
+		keyType:   record.KeyType,
 		createdAt: record.CreatedAt,
 		retiredAt: record.RetiredAt,
 		expiresAt: record.ExpiresAt,
 	}
 	defer record.ClearPrivateKey()
 
-	if record.Algorithm != KeyTypeRSA {
-		return nil, fmt.Errorf("oidc: FromKeyRecord: only rsa keys are supported, got %s", record.Algorithm)
+	if record.KeyType != KeyTypeRSA {
+		return nil, fmt.Errorf("oidc: FromKeyRecord: only rsa keys are supported, got %s", record.KeyType)
 	}
 
 	parsedPublicKey, err := x509.ParsePKIXPublicKey(record.PublicKeyBytes)
@@ -113,7 +113,7 @@ func FromKeyRecord(record *model.KeyRecord, encryptor *encryption.Encryptor) (*S
 func (sk *SigningKey) ToKeyRecord(encryptor *encryption.Encryptor) (*model.KeyRecord, error) {
 	kr := &model.KeyRecord{
 		ID:                       sk.id,
-		Algorithm:                sk.algorithm,
+		KeyType:                  sk.keyType,
 		PrivateKeyBytes:          nil,
 		DecryptedPrivateKeyBytes: nil,
 		PublicKeyBytes:           nil,

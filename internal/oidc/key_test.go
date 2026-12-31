@@ -47,7 +47,7 @@ func TestSigningKeyRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, original.id, restored.id)
-	assert.Equal(t, original.algorithm, restored.algorithm)
+	assert.Equal(t, original.keyType, restored.keyType)
 	assert.Equal(t, original.createdAt, restored.createdAt)
 	assert.True(t, original.publicKey.Equal(restored.publicKey))
 	assert.True(t, original.privateKey.Equal(restored.privateKey))

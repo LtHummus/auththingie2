@@ -3,16 +3,23 @@ package oidc
 import (
 	"context"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/viper"
+	"github.com/zitadel/oidc/v3/pkg/op"
 
+	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/encryption"
 	"github.com/lthummus/auththingie2/internal/oidc/model"
 )
 
 const (
 	RSAKeySizeBits = 4096
+
+	DefaultIDTokenLifetime     = 5 * time.Minute
+	DefaultAccessTokenLifetime = 5 * time.Minute
 )
 
 type KeyStore interface {
@@ -21,9 +28,51 @@ type KeyStore interface {
 }
 
 type Provider struct {
-	keyStore  KeyStore
-	encryptor *encryption.Encryptor
-	keys      []SigningKey
+	keyStore            KeyStore
+	encryptor           *encryption.Encryptor
+	activeKey           SigningKey
+	otherKeys           []SigningKey
+	issuer              string
+	idTokenLifetime     time.Duration
+	accessTokenLifetime time.Duration
+	zitadelProvider     *op.Provider
+}
+
+func (p *Provider) sortSigningKeys(keys []model.KeyRecord) error {
+	var oldKeys []SigningKey
+	var currentKey *SigningKey
+
+	for _, curr := range keys {
+		if curr.ExpiresAt == nil && curr.RetiredAt == nil {
+			ak, err := FromKeyRecord(&curr, p.encryptor)
+			if err != nil {
+				return err
+			}
+			if currentKey != nil {
+				return fmt.Errorf("oidc: sortSigningKeys: there's more than one active key")
+			}
+			currentKey = ak
+		} else {
+			sk, err := FromKeyRecord(&curr, p.encryptor)
+			if err != nil {
+				return err
+			}
+			oldKeys = append(oldKeys, *sk)
+		}
+	}
+
+	if currentKey == nil {
+		return fmt.Errorf("oidc: sortSigningKeys: there is no active key set")
+	}
+
+	if currentKey.privateKey == nil {
+		return fmt.Errorf("oidc: sortSigningKeys: active key has no private key")
+	}
+
+	p.activeKey = *currentKey
+	p.otherKeys = oldKeys
+
+	return nil
 }
 
 func (p *Provider) initializeOIDC(ctx context.Context) error {
@@ -45,15 +94,28 @@ func (p *Provider) initializeOIDC(ctx context.Context) error {
 
 	log.Info().Msg("initialized OIDC key encryption key")
 
-	p.keys = append(p.keys, *sk)
+	p.activeKey = *sk
 
 	return nil
 }
 
-func NewProvider(ctx context.Context, keyStore KeyStore, encryptor *encryption.Encryptor, v *viper.Viper) (*Provider, error) {
+func NewProvider(ctx context.Context, keyStore KeyStore, keyEncryptor *encryption.Encryptor, tokenKey [32]byte, v *viper.Viper) (*Provider, error) {
+	idTokenLifetime := v.GetDuration(config.ConfigKeyIDTokenLifetime)
+	if idTokenLifetime == 0 {
+		idTokenLifetime = DefaultIDTokenLifetime
+	}
+
+	accessTokenLifetime := v.GetDuration(config.ConfigKeyAccessKeyLifetime)
+	if accessTokenLifetime == 0 {
+		accessTokenLifetime = DefaultAccessTokenLifetime
+	}
+
 	p := &Provider{
-		keyStore:  keyStore,
-		encryptor: encryptor,
+		keyStore:            keyStore,
+		encryptor:           keyEncryptor,
+		issuer:              strings.TrimSpace(v.GetString(config.ConfigKeyOIDCIssuer)),
+		idTokenLifetime:     idTokenLifetime,
+		accessTokenLifetime: accessTokenLifetime,
 	}
 
 	keys, err := keyStore.GetOIDCSigningKeys(ctx)
@@ -68,15 +130,23 @@ func NewProvider(ctx context.Context, keyStore KeyStore, encryptor *encryption.E
 			return nil, err
 		}
 	} else {
-		for _, curr := range keys {
-			sk, err := FromKeyRecord(&curr, encryptor)
-			if err != nil {
-				return nil, fmt.Errorf("oidc: could not decrypt private key: %w", err)
-			}
-			p.keys = append(p.keys, *sk)
+		err = p.sortSigningKeys(keys)
+		if err != nil {
+			return nil, err
 		}
 	}
 
+	zp, err := newZitadelProvider(p, p.issuer, tokenKey, "some-key-id")
+	if err != nil {
+		return nil, err
+	}
+	p.zitadelProvider = zp
+
 	return p, nil
 
+}
+
+func (p *Provider) Health(ctx context.Context) error {
+	//TODO implement me
+	panic("implement me")
 }

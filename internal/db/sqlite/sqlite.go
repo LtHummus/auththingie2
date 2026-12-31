@@ -796,7 +796,7 @@ func (s *SQLite) GetOIDCSigningKeys(ctx context.Context) ([]oidcmodel.KeyRecord,
 		var expiresAt *int64
 
 		kr := oidcmodel.KeyRecord{}
-		err = rows.Scan(&kr.ID, &kr.Algorithm, &kr.PrivateKeyBytes, &kr.PublicKeyBytes, &createdAt, &retiredAt, &expiresAt)
+		err = rows.Scan(&kr.ID, &kr.KeyType, &kr.PrivateKeyBytes, &kr.PublicKeyBytes, &createdAt, &retiredAt, &expiresAt)
 		if err != nil {
 			return nil, err
 		}
@@ -832,7 +832,7 @@ func (s *SQLite) PutOIDCSigningKey(ctx context.Context, key *oidcmodel.KeyRecord
 	}
 	_, err := s.db.ExecContext(ctx, "INSERT INTO oidc_signing_keys (id, algorithm, private_key, public_key, created_at, retired_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
 		key.ID,
-		key.Algorithm,
+		key.KeyType,
 		key.PrivateKeyBytes,
 		key.PublicKeyBytes,
 		key.CreatedAt.Unix(),

@@ -613,7 +613,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 
 		activeKey := oidcmodel.KeyRecord{
 			ID:              "active-key",
-			Algorithm:       "RSA",
+			KeyType:         "RSA",
 			PrivateKeyBytes: []byte{0, 1, 2, 254, 255},
 			PublicKeyBytes:  []byte{255, 254, 2, 1, 0},
 			CreatedAt:       retired,
@@ -621,7 +621,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 
 		retiredKey := oidcmodel.KeyRecord{
 			ID:             "retired-key",
-			Algorithm:      "RSA",
+			KeyType:        "RSA",
 			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
 			CreatedAt:      created,
 			RetiredAt:      &retired,
@@ -645,7 +645,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 
 		k := oidcmodel.KeyRecord{
 			ID:              "some-key",
-			Algorithm:       "RSA",
+			KeyType:         "RSA",
 			PrivateKeyBytes: []byte{0, 1, 2, 3, 4, 5, 6, 7, 8},
 			PublicKeyBytes:  []byte{0, 255, 0, 255, 0, 255},
 			CreatedAt:       time.Now(),
@@ -663,7 +663,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 
 		k := oidcmodel.KeyRecord{
 			ID:             "some-key",
-			Algorithm:      "RSA",
+			KeyType:        "RSA",
 			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
 			CreatedAt:      time.Now(),
 		}
@@ -677,7 +677,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 
 		k := oidcmodel.KeyRecord{
 			ID:              "some-key",
-			Algorithm:       "RSA",
+			KeyType:         "RSA",
 			PublicKeyBytes:  []byte{0, 255, 0, 255, 0, 255},
 			PrivateKeyBytes: []byte{0},
 			CreatedAt:       time.Now().Add(-100 * time.Hour),

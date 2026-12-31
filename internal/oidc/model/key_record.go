@@ -10,7 +10,7 @@ var encryptionAAD = []byte("oidc-signing-key")
 
 type KeyRecord struct {
 	ID                       string
-	Algorithm                string
+	KeyType                  string
 	PrivateKeyBytes          []byte
 	DecryptedPrivateKeyBytes []byte
 	PublicKeyBytes           []byte

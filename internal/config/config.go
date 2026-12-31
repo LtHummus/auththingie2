@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -183,6 +184,13 @@ func ValidateConfig() []string {
 	if domain := viper.GetString(ConfigKeyServerDomain); domain == "" {
 		log.Error().Msgf("%s is not set. This should be set to the naked domain of your server", ConfigKeyServerDomain)
 		errorsFound = append(errorsFound, fmt.Sprintf("%s is not set", ConfigKeyServerDomain))
+	}
+
+	if viper.GetBool(ConfigKeyOIDCEnabled) {
+		if issuer := strings.TrimSpace(viper.GetString(ConfigKeyOIDCIssuer)); issuer == "" {
+			log.Error().Msgf("%s is not set. Please set it to the full URL of your auththingie2 instance", ConfigKeyOIDCIssuer)
+			errorsFound = append(errorsFound, fmt.Sprintf("%s is not set", ConfigKeyOIDCIssuer))
+		}
 	}
 
 	return errorsFound
