@@ -15,7 +15,7 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
-	"github.com/lthummus/auththingie2/internal/oidc"
+	oidcmodel "github.com/lthummus/auththingie2/internal/oidc/model"
 	"github.com/lthummus/auththingie2/internal/render"
 	"github.com/lthummus/auththingie2/internal/rules"
 	"github.com/lthummus/auththingie2/internal/user"
@@ -501,7 +501,7 @@ func (e *Env) HandleUserDisableEnable(w http.ResponseWriter, r *http.Request) {
 }
 
 type oidcManageParams struct {
-	Clients []oidc.ClientSummary
+	Clients []oidcmodel.ClientSummary
 }
 
 func (e *Env) HandleOIDCManage(w http.ResponseWriter, r *http.Request) {
@@ -583,7 +583,7 @@ func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	err = oidc.ValidateURI(redirectURL)
+	err = oidcmodel.ValidateURI(redirectURL)
 	if err != nil {
 		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{
 			Error:       err.Error(),
@@ -593,7 +593,7 @@ func (e *Env) HandleOIDCClientCreatePost(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	client, secret, err := oidc.NewOIDCClient(clientName, redirectURL)
+	client, secret, err := oidcmodel.NewOIDCClient(clientName, redirectURL)
 	if err != nil {
 		log.Error().Err(err).Msg("could not create client structure")
 		render.Render(w, "oidc_client_create.gohtml", oidcClientCreateParams{

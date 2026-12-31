@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 
-	"github.com/lthummus/auththingie2/internal/oidc"
+	oidcmodel "github.com/lthummus/auththingie2/internal/oidc/model"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -34,11 +34,11 @@ type DB interface {
 
 	GetKeyDerivationParams(ctx context.Context) ([]byte, int, error)
 
-	CreateOIDCClient(ctx context.Context, client *oidc.Client) error
-	SaveOIDCClient(ctx context.Context, client *oidc.Client) error
-	GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error)
-	GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error)
+	CreateOIDCClient(ctx context.Context, client *oidcmodel.Client) error
+	SaveOIDCClient(ctx context.Context, client *oidcmodel.Client) error
+	GetOIDCClientByID(ctx context.Context, id string) (*oidcmodel.Client, error)
+	GetOIDCClientIDsAndNames(ctx context.Context) ([]oidcmodel.ClientSummary, error)
 
-	GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, error)
-	PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord) error
+	GetOIDCSigningKeys(ctx context.Context) ([]oidcmodel.KeyRecord, error)
+	PutOIDCSigningKey(ctx context.Context, key *oidcmodel.KeyRecord) error
 }

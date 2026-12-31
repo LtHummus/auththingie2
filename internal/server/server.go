@@ -20,7 +20,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/handlers"
 	"github.com/lthummus/auththingie2/internal/keys"
 	"github.com/lthummus/auththingie2/internal/loginlimit"
-	"github.com/lthummus/auththingie2/internal/oidcprovider"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
@@ -121,7 +121,7 @@ func RunServer() {
 		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
 	}
 
-	var oidcProvider *oidcprovider.Provider
+	var oidcProvider *oidc.Provider
 	if cfg.GetBool(config.ConfigKeyOIDCEnabled) {
 		log.Info().Msg("initializing OIDC provider")
 		var oidcEncryptor *encryption.Encryptor
@@ -129,7 +129,7 @@ func RunServer() {
 		if err != nil {
 			log.Fatal().Err(err).Msg("could not initialize OIDC Key encryptor")
 		}
-		oidcProvider, err = oidcprovider.NewProvider(context.Background(), database, oidcEncryptor, cfg)
+		oidcProvider, err = oidc.NewProvider(context.Background(), database, oidcEncryptor, cfg)
 		if err != nil {
 			log.Fatal().Err(err).Msg("could not initialize OIDC provider")
 		}

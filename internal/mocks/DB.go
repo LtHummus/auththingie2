@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/go-webauthn/webauthn/webauthn"
-	"github.com/lthummus/auththingie2/internal/oidc"
+	"github.com/lthummus/auththingie2/internal/oidc/model"
 	"github.com/lthummus/auththingie2/internal/user"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -85,7 +85,7 @@ func (_c *MockDB_Close_Call) RunAndReturn(run func() error) *MockDB_Close_Call {
 }
 
 // CreateOIDCClient provides a mock function for the type MockDB
-func (_mock *MockDB) CreateOIDCClient(ctx context.Context, client *oidc.Client) error {
+func (_mock *MockDB) CreateOIDCClient(ctx context.Context, client *model.Client) error {
 	ret := _mock.Called(ctx, client)
 
 	if len(ret) == 0 {
@@ -93,7 +93,7 @@ func (_mock *MockDB) CreateOIDCClient(ctx context.Context, client *oidc.Client) 
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.Client) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *model.Client) error); ok {
 		r0 = returnFunc(ctx, client)
 	} else {
 		r0 = ret.Error(0)
@@ -108,20 +108,20 @@ type MockDB_CreateOIDCClient_Call struct {
 
 // CreateOIDCClient is a helper method to define mock.On call
 //   - ctx context.Context
-//   - client *oidc.Client
+//   - client *model.Client
 func (_e *MockDB_Expecter) CreateOIDCClient(ctx interface{}, client interface{}) *MockDB_CreateOIDCClient_Call {
 	return &MockDB_CreateOIDCClient_Call{Call: _e.mock.On("CreateOIDCClient", ctx, client)}
 }
 
-func (_c *MockDB_CreateOIDCClient_Call) Run(run func(ctx context.Context, client *oidc.Client)) *MockDB_CreateOIDCClient_Call {
+func (_c *MockDB_CreateOIDCClient_Call) Run(run func(ctx context.Context, client *model.Client)) *MockDB_CreateOIDCClient_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 *oidc.Client
+		var arg1 *model.Client
 		if args[1] != nil {
-			arg1 = args[1].(*oidc.Client)
+			arg1 = args[1].(*model.Client)
 		}
 		run(
 			arg0,
@@ -136,7 +136,7 @@ func (_c *MockDB_CreateOIDCClient_Call) Return(err error) *MockDB_CreateOIDCClie
 	return _c
 }
 
-func (_c *MockDB_CreateOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *oidc.Client) error) *MockDB_CreateOIDCClient_Call {
+func (_c *MockDB_CreateOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *model.Client) error) *MockDB_CreateOIDCClient_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -583,23 +583,23 @@ func (_c *MockDB_GetKeyDerivationParams_Call) RunAndReturn(run func(ctx context.
 }
 
 // GetOIDCClientByID provides a mock function for the type MockDB
-func (_mock *MockDB) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error) {
+func (_mock *MockDB) GetOIDCClientByID(ctx context.Context, id string) (*model.Client, error) {
 	ret := _mock.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetOIDCClientByID")
 	}
 
-	var r0 *oidc.Client
+	var r0 *model.Client
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*oidc.Client, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*model.Client, error)); ok {
 		return returnFunc(ctx, id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *oidc.Client); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *model.Client); ok {
 		r0 = returnFunc(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*oidc.Client)
+			r0 = ret.Get(0).(*model.Client)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
@@ -640,34 +640,34 @@ func (_c *MockDB_GetOIDCClientByID_Call) Run(run func(ctx context.Context, id st
 	return _c
 }
 
-func (_c *MockDB_GetOIDCClientByID_Call) Return(client *oidc.Client, err error) *MockDB_GetOIDCClientByID_Call {
+func (_c *MockDB_GetOIDCClientByID_Call) Return(client *model.Client, err error) *MockDB_GetOIDCClientByID_Call {
 	_c.Call.Return(client, err)
 	return _c
 }
 
-func (_c *MockDB_GetOIDCClientByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*oidc.Client, error)) *MockDB_GetOIDCClientByID_Call {
+func (_c *MockDB_GetOIDCClientByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*model.Client, error)) *MockDB_GetOIDCClientByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetOIDCClientIDsAndNames provides a mock function for the type MockDB
-func (_mock *MockDB) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error) {
+func (_mock *MockDB) GetOIDCClientIDsAndNames(ctx context.Context) ([]model.ClientSummary, error) {
 	ret := _mock.Called(ctx)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetOIDCClientIDsAndNames")
 	}
 
-	var r0 []oidc.ClientSummary
+	var r0 []model.ClientSummary
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]oidc.ClientSummary, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]model.ClientSummary, error)); ok {
 		return returnFunc(ctx)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []oidc.ClientSummary); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []model.ClientSummary); ok {
 		r0 = returnFunc(ctx)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]oidc.ClientSummary)
+			r0 = ret.Get(0).([]model.ClientSummary)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
@@ -702,34 +702,34 @@ func (_c *MockDB_GetOIDCClientIDsAndNames_Call) Run(run func(ctx context.Context
 	return _c
 }
 
-func (_c *MockDB_GetOIDCClientIDsAndNames_Call) Return(clientSummarys []oidc.ClientSummary, err error) *MockDB_GetOIDCClientIDsAndNames_Call {
+func (_c *MockDB_GetOIDCClientIDsAndNames_Call) Return(clientSummarys []model.ClientSummary, err error) *MockDB_GetOIDCClientIDsAndNames_Call {
 	_c.Call.Return(clientSummarys, err)
 	return _c
 }
 
-func (_c *MockDB_GetOIDCClientIDsAndNames_Call) RunAndReturn(run func(ctx context.Context) ([]oidc.ClientSummary, error)) *MockDB_GetOIDCClientIDsAndNames_Call {
+func (_c *MockDB_GetOIDCClientIDsAndNames_Call) RunAndReturn(run func(ctx context.Context) ([]model.ClientSummary, error)) *MockDB_GetOIDCClientIDsAndNames_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetOIDCSigningKeys provides a mock function for the type MockDB
-func (_mock *MockDB) GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, error) {
+func (_mock *MockDB) GetOIDCSigningKeys(ctx context.Context) ([]model.KeyRecord, error) {
 	ret := _mock.Called(ctx)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetOIDCSigningKeys")
 	}
 
-	var r0 []oidc.KeyRecord
+	var r0 []model.KeyRecord
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]oidc.KeyRecord, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]model.KeyRecord, error)); ok {
 		return returnFunc(ctx)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []oidc.KeyRecord); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []model.KeyRecord); ok {
 		r0 = returnFunc(ctx)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]oidc.KeyRecord)
+			r0 = ret.Get(0).([]model.KeyRecord)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
@@ -764,12 +764,12 @@ func (_c *MockDB_GetOIDCSigningKeys_Call) Run(run func(ctx context.Context)) *Mo
 	return _c
 }
 
-func (_c *MockDB_GetOIDCSigningKeys_Call) Return(keyRecords []oidc.KeyRecord, err error) *MockDB_GetOIDCSigningKeys_Call {
+func (_c *MockDB_GetOIDCSigningKeys_Call) Return(keyRecords []model.KeyRecord, err error) *MockDB_GetOIDCSigningKeys_Call {
 	_c.Call.Return(keyRecords, err)
 	return _c
 }
 
-func (_c *MockDB_GetOIDCSigningKeys_Call) RunAndReturn(run func(ctx context.Context) ([]oidc.KeyRecord, error)) *MockDB_GetOIDCSigningKeys_Call {
+func (_c *MockDB_GetOIDCSigningKeys_Call) RunAndReturn(run func(ctx context.Context) ([]model.KeyRecord, error)) *MockDB_GetOIDCSigningKeys_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -971,7 +971,7 @@ func (_c *MockDB_NeedsSetup_Call) RunAndReturn(run func(ctx context.Context) (bo
 }
 
 // PutOIDCSigningKey provides a mock function for the type MockDB
-func (_mock *MockDB) PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord) error {
+func (_mock *MockDB) PutOIDCSigningKey(ctx context.Context, key *model.KeyRecord) error {
 	ret := _mock.Called(ctx, key)
 
 	if len(ret) == 0 {
@@ -979,7 +979,7 @@ func (_mock *MockDB) PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord)
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.KeyRecord) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *model.KeyRecord) error); ok {
 		r0 = returnFunc(ctx, key)
 	} else {
 		r0 = ret.Error(0)
@@ -994,20 +994,20 @@ type MockDB_PutOIDCSigningKey_Call struct {
 
 // PutOIDCSigningKey is a helper method to define mock.On call
 //   - ctx context.Context
-//   - key *oidc.KeyRecord
+//   - key *model.KeyRecord
 func (_e *MockDB_Expecter) PutOIDCSigningKey(ctx interface{}, key interface{}) *MockDB_PutOIDCSigningKey_Call {
 	return &MockDB_PutOIDCSigningKey_Call{Call: _e.mock.On("PutOIDCSigningKey", ctx, key)}
 }
 
-func (_c *MockDB_PutOIDCSigningKey_Call) Run(run func(ctx context.Context, key *oidc.KeyRecord)) *MockDB_PutOIDCSigningKey_Call {
+func (_c *MockDB_PutOIDCSigningKey_Call) Run(run func(ctx context.Context, key *model.KeyRecord)) *MockDB_PutOIDCSigningKey_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 *oidc.KeyRecord
+		var arg1 *model.KeyRecord
 		if args[1] != nil {
-			arg1 = args[1].(*oidc.KeyRecord)
+			arg1 = args[1].(*model.KeyRecord)
 		}
 		run(
 			arg0,
@@ -1022,7 +1022,7 @@ func (_c *MockDB_PutOIDCSigningKey_Call) Return(err error) *MockDB_PutOIDCSignin
 	return _c
 }
 
-func (_c *MockDB_PutOIDCSigningKey_Call) RunAndReturn(run func(ctx context.Context, key *oidc.KeyRecord) error) *MockDB_PutOIDCSigningKey_Call {
+func (_c *MockDB_PutOIDCSigningKey_Call) RunAndReturn(run func(ctx context.Context, key *model.KeyRecord) error) *MockDB_PutOIDCSigningKey_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1091,7 +1091,7 @@ func (_c *MockDB_SaveCredentialForUser_Call) RunAndReturn(run func(ctx context.C
 }
 
 // SaveOIDCClient provides a mock function for the type MockDB
-func (_mock *MockDB) SaveOIDCClient(ctx context.Context, client *oidc.Client) error {
+func (_mock *MockDB) SaveOIDCClient(ctx context.Context, client *model.Client) error {
 	ret := _mock.Called(ctx, client)
 
 	if len(ret) == 0 {
@@ -1099,7 +1099,7 @@ func (_mock *MockDB) SaveOIDCClient(ctx context.Context, client *oidc.Client) er
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.Client) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *model.Client) error); ok {
 		r0 = returnFunc(ctx, client)
 	} else {
 		r0 = ret.Error(0)
@@ -1114,20 +1114,20 @@ type MockDB_SaveOIDCClient_Call struct {
 
 // SaveOIDCClient is a helper method to define mock.On call
 //   - ctx context.Context
-//   - client *oidc.Client
+//   - client *model.Client
 func (_e *MockDB_Expecter) SaveOIDCClient(ctx interface{}, client interface{}) *MockDB_SaveOIDCClient_Call {
 	return &MockDB_SaveOIDCClient_Call{Call: _e.mock.On("SaveOIDCClient", ctx, client)}
 }
 
-func (_c *MockDB_SaveOIDCClient_Call) Run(run func(ctx context.Context, client *oidc.Client)) *MockDB_SaveOIDCClient_Call {
+func (_c *MockDB_SaveOIDCClient_Call) Run(run func(ctx context.Context, client *model.Client)) *MockDB_SaveOIDCClient_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 *oidc.Client
+		var arg1 *model.Client
 		if args[1] != nil {
-			arg1 = args[1].(*oidc.Client)
+			arg1 = args[1].(*model.Client)
 		}
 		run(
 			arg0,
@@ -1142,7 +1142,7 @@ func (_c *MockDB_SaveOIDCClient_Call) Return(err error) *MockDB_SaveOIDCClient_C
 	return _c
 }
 
-func (_c *MockDB_SaveOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *oidc.Client) error) *MockDB_SaveOIDCClient_Call {
+func (_c *MockDB_SaveOIDCClient_Call) RunAndReturn(run func(ctx context.Context, client *model.Client) error) *MockDB_SaveOIDCClient_Call {
 	_c.Call.Return(run)
 	return _c
 }

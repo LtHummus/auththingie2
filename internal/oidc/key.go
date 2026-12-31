@@ -1,4 +1,4 @@
-package oidcprovider
+package oidc
 
 import (
 	"crypto/rand"
@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/lthummus/auththingie2/internal/encryption"
-	"github.com/lthummus/auththingie2/internal/oidc"
+	"github.com/lthummus/auththingie2/internal/oidc/model"
 )
 
 const (
@@ -55,7 +55,7 @@ func NewSigningKey(size int) (*SigningKey, error) {
 	}, nil
 }
 
-func FromKeyRecord(record *oidc.KeyRecord, encryptor *encryption.Encryptor) (*SigningKey, error) {
+func FromKeyRecord(record *model.KeyRecord, encryptor *encryption.Encryptor) (*SigningKey, error) {
 	sk := &SigningKey{
 		id:        record.ID,
 		algorithm: record.Algorithm,
@@ -66,7 +66,7 @@ func FromKeyRecord(record *oidc.KeyRecord, encryptor *encryption.Encryptor) (*Si
 	defer record.ClearPrivateKey()
 
 	if record.Algorithm != KeyTypeRSA {
-		return nil, fmt.Errorf("oidcprovider: FromKeyRecord: only rsa keys are supported, got %s", record.Algorithm)
+		return nil, fmt.Errorf("oidc: FromKeyRecord: only rsa keys are supported, got %s", record.Algorithm)
 	}
 
 	parsedPublicKey, err := x509.ParsePKIXPublicKey(record.PublicKeyBytes)
@@ -75,7 +75,7 @@ func FromKeyRecord(record *oidc.KeyRecord, encryptor *encryption.Encryptor) (*Si
 	}
 	publicKey, ok := parsedPublicKey.(*rsa.PublicKey)
 	if !ok {
-		return nil, fmt.Errorf("oidcprovider: FromKeyRecord: public key is not an RSA public key, it's a %T", parsedPublicKey)
+		return nil, fmt.Errorf("oidc: FromKeyRecord: public key is not an RSA public key, it's a %T", parsedPublicKey)
 	}
 
 	sk.publicKey = publicKey
@@ -110,8 +110,8 @@ func FromKeyRecord(record *oidc.KeyRecord, encryptor *encryption.Encryptor) (*Si
 
 }
 
-func (sk *SigningKey) ToKeyRecord(encryptor *encryption.Encryptor) (*oidc.KeyRecord, error) {
-	kr := &oidc.KeyRecord{
+func (sk *SigningKey) ToKeyRecord(encryptor *encryption.Encryptor) (*model.KeyRecord, error) {
+	kr := &model.KeyRecord{
 		ID:                       sk.id,
 		Algorithm:                sk.algorithm,
 		PrivateKeyBytes:          nil,

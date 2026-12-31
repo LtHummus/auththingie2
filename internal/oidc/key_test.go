@@ -1,4 +1,4 @@
-package oidcprovider
+package oidc
 
 import (
 	"bytes"

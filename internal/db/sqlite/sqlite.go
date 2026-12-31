@@ -21,7 +21,7 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db"
-	"github.com/lthummus/auththingie2/internal/oidc"
+	oidcmodel "github.com/lthummus/auththingie2/internal/oidc/model"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -629,7 +629,7 @@ func (s *SQLite) GetKeyDerivationParams(ctx context.Context) ([]byte, int, error
 	return salt, iterations, nil
 }
 
-func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidc.Client) error {
+func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidcmodel.Client) error {
 	generatedUuid := uuid.NewString()
 	now := time.Now().Unix()
 
@@ -652,7 +652,7 @@ func (s *SQLite) CreateOIDCClient(ctx context.Context, client *oidc.Client) erro
 	return nil
 }
 
-func (s *SQLite) SaveOIDCClient(ctx context.Context, client *oidc.Client) error {
+func (s *SQLite) SaveOIDCClient(ctx context.Context, client *oidcmodel.Client) error {
 	_, err := s.db.ExecContext(ctx, "UPDATE oidc_clients SET name = $1, secret_hash = $2, secret_timestamp = $3, enabled = $4, allow_all_users = $5, redirect_uris = $6, allowed_roles = $7, exposed_roles = $8, scopes = $9, updated_at = $10 WHERE id = $11",
 		client.Name, client.SecretHash, client.SecretTimestamp.Unix(), encodeBool(client.Enabled), encodeBool(client.AllowAllUsers), encodeStringArray(client.RedirectURIs), encodeStringArray(client.AllowedRoles), encodeStringArray(client.ExposedRoles), encodeStringArray(client.Scopes), time.Now().Unix(), client.ID)
 
@@ -686,7 +686,7 @@ func decodeStringArray(raw string) ([]string, error) {
 	return ret, nil
 }
 
-func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client, error) {
+func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidcmodel.Client, error) {
 	var name string
 	var secretHash string
 	var secretTimestamp int64
@@ -741,7 +741,7 @@ func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client
 		return nil, fmt.Errorf("could not decode scopes: %w", err)
 	}
 
-	return &oidc.Client{
+	return &oidcmodel.Client{
 		ID:              id,
 		Name:            name,
 		SecretHash:      secretHash,
@@ -757,16 +757,16 @@ func (s *SQLite) GetOIDCClientByID(ctx context.Context, id string) (*oidc.Client
 	}, nil
 }
 
-func (s *SQLite) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSummary, error) {
+func (s *SQLite) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidcmodel.ClientSummary, error) {
 	rows, err := s.db.QueryContext(ctx, "SELECT id, name FROM oidc_clients ORDER BY name")
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var ret []oidc.ClientSummary
+	var ret []oidcmodel.ClientSummary
 	for rows.Next() {
-		var cs oidc.ClientSummary
+		var cs oidcmodel.ClientSummary
 		err = rows.Scan(&cs.ID, &cs.Name)
 		if err != nil {
 			return nil, err
@@ -782,20 +782,20 @@ func (s *SQLite) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSum
 	return ret, nil
 }
 
-func (s *SQLite) GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, error) {
+func (s *SQLite) GetOIDCSigningKeys(ctx context.Context) ([]oidcmodel.KeyRecord, error) {
 	rows, err := s.db.QueryContext(ctx, "SELECT id, algorithm, private_key, public_key, created_at, retired_at, expires_at FROM oidc_signing_keys")
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var ret []oidc.KeyRecord
+	var ret []oidcmodel.KeyRecord
 	for rows.Next() {
 		var createdAt int64
 		var retiredAt *int64
 		var expiresAt *int64
 
-		kr := oidc.KeyRecord{}
+		kr := oidcmodel.KeyRecord{}
 		err = rows.Scan(&kr.ID, &kr.Algorithm, &kr.PrivateKeyBytes, &kr.PublicKeyBytes, &createdAt, &retiredAt, &expiresAt)
 		if err != nil {
 			return nil, err
@@ -819,7 +819,7 @@ func (s *SQLite) GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, erro
 	return ret, nil
 }
 
-func (s *SQLite) PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord) error {
+func (s *SQLite) PutOIDCSigningKey(ctx context.Context, key *oidcmodel.KeyRecord) error {
 	var unixRetiredAt *int64
 	var unixExpiresAt *int64
 

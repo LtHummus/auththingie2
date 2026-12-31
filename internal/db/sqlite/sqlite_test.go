@@ -20,7 +20,7 @@ import (
 
 	"github.com/lthummus/auththingie2/internal/argon"
 	"github.com/lthummus/auththingie2/internal/config"
-	"github.com/lthummus/auththingie2/internal/oidc"
+	oidcmodel "github.com/lthummus/auththingie2/internal/oidc/model"
 	"github.com/lthummus/auththingie2/internal/user"
 )
 
@@ -520,7 +520,7 @@ func TestSQLite_CreateOIDCClient(t *testing.T) {
 	db := buildTestDatabase(t)
 
 	t.Run("basic case", func(t *testing.T) {
-		c := &oidc.Client{
+		c := &oidcmodel.Client{
 			Name:            "my-test-client",
 			SecretHash:      "some-pw-hash",
 			SecretTimestamp: time.Now(),
@@ -553,13 +553,13 @@ func TestSQLite_SaveOIDCClient(t *testing.T) {
 	db := buildTestDatabase(t)
 
 	t.Run("basic case", func(t *testing.T) {
-		c := &oidc.Client{
+		c := &oidcmodel.Client{
 			Name:            "my-test-client",
 			SecretHash:      "some-pw-hash",
 			SecretTimestamp: time.Now(),
 		}
 
-		c2 := &oidc.Client{
+		c2 := &oidcmodel.Client{
 			Name:            "a-second-client",
 			SecretHash:      "another-hash",
 			SecretTimestamp: time.Now(),
@@ -611,7 +611,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 		retired := created.Add(1 * time.Hour)
 		expired := retired.Add(1 * time.Hour)
 
-		activeKey := oidc.KeyRecord{
+		activeKey := oidcmodel.KeyRecord{
 			ID:              "active-key",
 			Algorithm:       "RSA",
 			PrivateKeyBytes: []byte{0, 1, 2, 254, 255},
@@ -619,7 +619,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 			CreatedAt:       retired,
 		}
 
-		retiredKey := oidc.KeyRecord{
+		retiredKey := oidcmodel.KeyRecord{
 			ID:             "retired-key",
 			Algorithm:      "RSA",
 			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
@@ -637,13 +637,13 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 		keys, err := db.GetOIDCSigningKeys(t.Context())
 		require.NoError(t, err)
 
-		assert.ElementsMatch(t, []oidc.KeyRecord{activeKey, retiredKey}, keys)
+		assert.ElementsMatch(t, []oidcmodel.KeyRecord{activeKey, retiredKey}, keys)
 	})
 
 	t.Run("duplicate key id fails", func(t *testing.T) {
 		db := buildTestDatabase(t)
 
-		k := oidc.KeyRecord{
+		k := oidcmodel.KeyRecord{
 			ID:              "some-key",
 			Algorithm:       "RSA",
 			PrivateKeyBytes: []byte{0, 1, 2, 3, 4, 5, 6, 7, 8},
@@ -661,7 +661,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 	t.Run("an active key must have a private key", func(t *testing.T) {
 		db := buildTestDatabase(t)
 
-		k := oidc.KeyRecord{
+		k := oidcmodel.KeyRecord{
 			ID:             "some-key",
 			Algorithm:      "RSA",
 			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
@@ -675,7 +675,7 @@ func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
 	t.Run("retired keys must not have private keys", func(t *testing.T) {
 		db := buildTestDatabase(t)
 
-		k := oidc.KeyRecord{
+		k := oidcmodel.KeyRecord{
 			ID:              "some-key",
 			Algorithm:       "RSA",
 			PublicKeyBytes:  []byte{0, 255, 0, 255, 0, 255},
