@@ -3,6 +3,7 @@ package oidc
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 
@@ -149,4 +150,13 @@ func NewProvider(ctx context.Context, keyStore KeyStore, keyEncryptor *encryptio
 func (p *Provider) Health(ctx context.Context) error {
 	//TODO implement me
 	panic("implement me")
+}
+
+func (p *Provider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	p.zitadelProvider.ServeHTTP(w, r)
+}
+
+func (p *Provider) RegisterRoutes(mux *http.ServeMux) {
+	mux.Handle("/.well-known/openid-configuration", p.zitadelProvider)
+	mux.Handle("/keys", p.zitadelProvider)
 }

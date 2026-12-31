@@ -102,6 +102,10 @@ func (e *Env) BuildRouter() http.Handler {
 
 	mux.Handle("/static/", render.StaticFSHandler())
 
+	if e.OIDCProvider != nil {
+		e.OIDCProvider.RegisterRoutes(mux)
+	}
+
 	mux.HandleFunc("/", e.HandleIndex)
 
 	sessionMiddleware := session.NewMiddleware(mux, e.Database, e.Configuration, e.SessionCodec)
