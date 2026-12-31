@@ -1,6 +1,7 @@
 package ainit
 
 import (
+	"log/slog"
 	"os"
 	"runtime"
 	"runtime/debug"
@@ -25,6 +26,7 @@ func init() {
 	}
 
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339})
+	slog.SetDefault(slog.New(zerolog.NewSlogHandler(log.Logger))) // zitadel OIDC uses slog, so shim it over...
 	log.Info().
 		Str("arch", runtime.GOARCH).
 		Str("os", runtime.GOOS).

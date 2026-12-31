@@ -102,6 +102,7 @@ func (e *Env) BuildRouter() http.Handler {
 
 	if e.OIDCProvider != nil {
 		mux.Handle("/.well-known/openid-configuration", e.OIDCProvider)
+		mux.HandleFunc("GET /oidc/login", e.HandleOIDCLogin)
 		mux.Handle("/oidc/", e.OIDCProvider)
 	}
 

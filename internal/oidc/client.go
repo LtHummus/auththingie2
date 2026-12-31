@@ -2,6 +2,7 @@ package oidc
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"time"
 
@@ -72,9 +73,8 @@ func (c *client) GrantTypes() []oidc.GrantType {
 	}
 }
 
-func (c *client) LoginURL(s string) string {
-	//TODO implement me
-	panic("implement me")
+func (c *client) LoginURL(authRequestID string) string {
+	return fmt.Sprintf("/oidc/login?request_id=%s", authRequestID)
 }
 
 func (c *client) AccessTokenType() op.AccessTokenType {

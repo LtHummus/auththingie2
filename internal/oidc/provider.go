@@ -42,6 +42,7 @@ type Provider struct {
 	idTokenLifetime     time.Duration
 	accessTokenLifetime time.Duration
 	zitadelProvider     *op.Provider
+	authRequests        *authRequestStore
 }
 
 func (p *Provider) getClient(ctx context.Context, clientID string) (*model.Client, error) {
@@ -136,6 +137,7 @@ func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore
 		issuer:              strings.TrimSpace(v.GetString(config.ConfigKeyOIDCIssuer)),
 		idTokenLifetime:     idTokenLifetime,
 		accessTokenLifetime: accessTokenLifetime,
+		authRequests:        newAuthRequestStore(),
 	}
 
 	keys, err := keyStore.GetOIDCSigningKeys(ctx)
@@ -173,4 +175,8 @@ func (p *Provider) Health(ctx context.Context) error {
 
 func (p *Provider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.zitadelProvider.ServeHTTP(w, r)
+}
+
+func (p *Provider) CompleteAuthRequest(id string, subject string, authTime time.Time, amr []string) error {
+	return p.authRequests.complete(id, subject, authTime, amr)
 }
