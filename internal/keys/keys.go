@@ -16,9 +16,10 @@ import (
 )
 
 const (
-	CookieEncryption = "at2/cookie/encryption/v1"
-	CookieSigning    = "at2/cookie/signing/v1"
-	TOTPEncryption   = "at2/totp/encryption/v1"
+	CookieEncryption         = "at2/cookie/encryption/v1"
+	CookieSigning            = "at2/cookie/signing/v1"
+	TOTPEncryption           = "at2/totp/encryption/v1"
+	OIDCSigningKeyEncryption = "at2/oidc/signing-key/encryption/v1"
 
 	KeySize = 32
 
@@ -26,9 +27,10 @@ const (
 )
 
 type Keys struct {
-	CookieEncryption []byte
-	CookieSigning    []byte
-	TOTPEncryption   []byte
+	CookieEncryption         []byte
+	CookieSigning            []byte
+	TOTPEncryption           []byte
+	OIDCSigningKeyEncryption []byte
 }
 
 func calcEntropy(x string) float64 {
@@ -129,6 +131,11 @@ func Derive(v *viper.Viper, salt []byte, iterations int) (Keys, error) {
 	ret.TOTPEncryption, err = hkdf.Key(sha256.New, rootKey, nil, TOTPEncryption, KeySize)
 	if err != nil {
 		return Keys{}, fmt.Errorf("keys: Derive: could not derive TOTP encryption key: %w", err)
+	}
+
+	ret.OIDCSigningKeyEncryption, err = hkdf.Key(sha256.New, rootKey, nil, OIDCSigningKeyEncryption, KeySize)
+	if err != nil {
+		return Keys{}, fmt.Errorf("keys: Derive: could not derive OIDC Signing Key Encryption Key: %w", err)
 	}
 
 	return ret, nil

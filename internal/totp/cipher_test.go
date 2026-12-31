@@ -15,7 +15,7 @@ func TestNewTicketCodec(t *testing.T) {
 		tc, err := NewTicketCodec(key)
 		require.NoError(t, err)
 
-		assert.NotNil(t, tc.cipher)
+		assert.NotNil(t, tc.encryptor)
 	})
 
 	t.Run("rejects invalid AES keys", func(t *testing.T) {

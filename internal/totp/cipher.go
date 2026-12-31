@@ -1,29 +1,25 @@
 package totp
 
 import (
-	"crypto/aes"
-	"crypto/cipher"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+
+	"github.com/lthummus/auththingie2/internal/encryption"
 )
 
 type TicketCodec struct {
-	cipher cipher.AEAD
+	encryptor *encryption.Encryptor
 }
 
 func NewTicketCodec(key []byte) (*TicketCodec, error) {
-	block, err := aes.NewCipher(key)
+	encryptor, err := encryption.NewEncryptor(key)
 	if err != nil {
-		return nil, fmt.Errorf("totp: NewTicketCodec: could not initialize AES: %w", err)
-	}
-	aead, err := cipher.NewGCMWithRandomNonce(block)
-	if err != nil {
-		return nil, fmt.Errorf("totp: NewTicketCodec: could not initialize GCM: %w", err)
+		return nil, err
 	}
 
 	return &TicketCodec{
-		cipher: aead,
+		encryptor: encryptor,
 	}, nil
 }
 
@@ -32,7 +28,7 @@ func (c *TicketCodec) encode(ticket any, kind []byte) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("totp: encode: could not marshal JSON: %w", err)
 	}
-	sealed := c.cipher.Seal(nil, nil, payload, kind) // #nosec G407 -- NewGCMWithRandomNonce generates a nonce internally
+	sealed := c.encryptor.Encrypt(payload, kind)
 	return base64.RawURLEncoding.EncodeToString(sealed), nil
 }
 
@@ -42,7 +38,7 @@ func (c *TicketCodec) decode(input string, kind []byte, dest any) error {
 		return fmt.Errorf("totp: decode: could not decode base64 ticket string: %w", err)
 	}
 
-	payload, err := c.cipher.Open(nil, nil, sealed, kind)
+	payload, err := c.encryptor.Decrypt(sealed, kind)
 	if err != nil {
 		return fmt.Errorf("totp: decode: could not decrypt ticket: %w", err)
 	}

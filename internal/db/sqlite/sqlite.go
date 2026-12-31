@@ -781,3 +781,63 @@ func (s *SQLite) GetOIDCClientIDsAndNames(ctx context.Context) ([]oidc.ClientSum
 
 	return ret, nil
 }
+
+func (s *SQLite) GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT id, algorithm, private_key, public_key, created_at, retired_at, expires_at FROM oidc_signing_keys")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var ret []oidc.KeyRecord
+	for rows.Next() {
+		var createdAt int64
+		var retiredAt *int64
+		var expiresAt *int64
+
+		kr := oidc.KeyRecord{}
+		err = rows.Scan(&kr.ID, &kr.Algorithm, &kr.PrivateKeyBytes, &kr.PublicKeyBytes, &createdAt, &retiredAt, &expiresAt)
+		if err != nil {
+			return nil, err
+		}
+
+		kr.CreatedAt = time.Unix(createdAt, 0)
+		if retiredAt != nil {
+			kr.RetiredAt = new(time.Unix(*retiredAt, 0))
+		}
+		if expiresAt != nil {
+			kr.ExpiresAt = new(time.Unix(*expiresAt, 0))
+		}
+
+		ret = append(ret, kr)
+	}
+
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+
+	return ret, nil
+}
+
+func (s *SQLite) PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord) error {
+	var unixRetiredAt *int64
+	var unixExpiresAt *int64
+
+	if key.RetiredAt != nil {
+		unixRetiredAt = new(key.RetiredAt.Unix())
+	}
+
+	if key.ExpiresAt != nil {
+		unixExpiresAt = new(key.ExpiresAt.Unix())
+	}
+	_, err := s.db.ExecContext(ctx, "INSERT INTO oidc_signing_keys (id, algorithm, private_key, public_key, created_at, retired_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+		key.ID,
+		key.Algorithm,
+		key.PrivateKeyBytes,
+		key.PublicKeyBytes,
+		key.CreatedAt.Unix(),
+		unixRetiredAt,
+		unixExpiresAt,
+	)
+	return err
+}

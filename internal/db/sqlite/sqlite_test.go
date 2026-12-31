@@ -50,6 +50,10 @@ func buildTestDatabase(t *testing.T) *SQLite {
 	_, err = db.db.Exec(`INSERT INTO webauthn_keys (id, user_id, friendly_name, last_used, public_key, attestation_type, transports, flags, aaguid, sign_count, clone_warning, authenticator_attachment) VALUES ('ICSCHqqe14nQqUIXkBNtww', '8744ac1b-9074-4a70-a202-5ad6d4a6e5e0', 'aaaaa', 1704057575, 'pQECAyYgASFYIPQo25N4hFhcNGt2HFFHnEmOegOGtJYzpIM24_n9f_hwIlggWWv2IpfnmmIx_F33cohJ8Is7tSHwbU-qwZgtYW6MjGw', 'none', 'null', 15, 'utpVZqeqQB-9lkVhmlUSDQ', 0, 0, 'platform')`)
 	require.NoError(t, err)
 
+	t.Cleanup(func() {
+		db.Close()
+	})
+
 	return db
 }
 
@@ -587,5 +591,101 @@ func TestSQLite_SaveOIDCClient(t *testing.T) {
 
 		assert.Equal(t, "test_role", rtc1.AllowedRoles[0])
 		assert.Equal(t, "https://something.example.com/oauth2/callback", rtc1.RedirectURIs[0])
+	})
+}
+
+func TestSQLite_GetOIDCSigningKeys(t *testing.T) {
+	t.Run("no keys", func(t *testing.T) {
+		db := buildTestDatabase(t)
+
+		keys, err := db.GetOIDCSigningKeys(t.Context())
+		require.NoError(t, err)
+
+		assert.Empty(t, keys)
+	})
+
+	t.Run("put some keys in", func(t *testing.T) {
+		db := buildTestDatabase(t)
+
+		created := time.Unix(1717171717, 0)
+		retired := created.Add(1 * time.Hour)
+		expired := retired.Add(1 * time.Hour)
+
+		activeKey := oidc.KeyRecord{
+			ID:              "active-key",
+			Algorithm:       "RSA",
+			PrivateKeyBytes: []byte{0, 1, 2, 254, 255},
+			PublicKeyBytes:  []byte{255, 254, 2, 1, 0},
+			CreatedAt:       retired,
+		}
+
+		retiredKey := oidc.KeyRecord{
+			ID:             "retired-key",
+			Algorithm:      "RSA",
+			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
+			CreatedAt:      created,
+			RetiredAt:      &retired,
+			ExpiresAt:      &expired,
+		}
+
+		err := db.PutOIDCSigningKey(t.Context(), &activeKey)
+		require.NoError(t, err)
+
+		err = db.PutOIDCSigningKey(t.Context(), &retiredKey)
+		require.NoError(t, err)
+
+		keys, err := db.GetOIDCSigningKeys(t.Context())
+		require.NoError(t, err)
+
+		assert.ElementsMatch(t, []oidc.KeyRecord{activeKey, retiredKey}, keys)
+	})
+
+	t.Run("duplicate key id fails", func(t *testing.T) {
+		db := buildTestDatabase(t)
+
+		k := oidc.KeyRecord{
+			ID:              "some-key",
+			Algorithm:       "RSA",
+			PrivateKeyBytes: []byte{0, 1, 2, 3, 4, 5, 6, 7, 8},
+			PublicKeyBytes:  []byte{0, 255, 0, 255, 0, 255},
+			CreatedAt:       time.Now(),
+		}
+
+		err := db.PutOIDCSigningKey(t.Context(), &k)
+		require.NoError(t, err)
+
+		err = db.PutOIDCSigningKey(t.Context(), &k)
+		assert.Error(t, err)
+	})
+
+	t.Run("an active key must have a private key", func(t *testing.T) {
+		db := buildTestDatabase(t)
+
+		k := oidc.KeyRecord{
+			ID:             "some-key",
+			Algorithm:      "RSA",
+			PublicKeyBytes: []byte{0, 255, 0, 255, 0, 255},
+			CreatedAt:      time.Now(),
+		}
+
+		err := db.PutOIDCSigningKey(t.Context(), &k)
+		require.Error(t, err)
+	})
+
+	t.Run("retired keys must not have private keys", func(t *testing.T) {
+		db := buildTestDatabase(t)
+
+		k := oidc.KeyRecord{
+			ID:              "some-key",
+			Algorithm:       "RSA",
+			PublicKeyBytes:  []byte{0, 255, 0, 255, 0, 255},
+			PrivateKeyBytes: []byte{0},
+			CreatedAt:       time.Now().Add(-100 * time.Hour),
+			RetiredAt:       new(time.Now().Add(-10 * time.Hour)),
+			ExpiresAt:       new(time.Now().Add(-6 * time.Hour)),
+		}
+
+		err := db.PutOIDCSigningKey(t.Context(), &k)
+		require.Error(t, err)
 	})
 }

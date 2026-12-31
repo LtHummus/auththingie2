@@ -15,10 +15,12 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db/sqlite"
 	"github.com/lthummus/auththingie2/internal/debugsignals"
+	"github.com/lthummus/auththingie2/internal/encryption"
 	"github.com/lthummus/auththingie2/internal/ftue"
 	"github.com/lthummus/auththingie2/internal/handlers"
 	"github.com/lthummus/auththingie2/internal/keys"
 	"github.com/lthummus/auththingie2/internal/loginlimit"
+	"github.com/lthummus/auththingie2/internal/oidcprovider"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
@@ -119,6 +121,20 @@ func RunServer() {
 		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
 	}
 
+	var oidcProvider *oidcprovider.Provider
+	if cfg.GetBool(config.ConfigKeyOIDCEnabled) {
+		log.Info().Msg("initializing OIDC provider")
+		var oidcEncryptor *encryption.Encryptor
+		oidcEncryptor, err = encryption.NewEncryptor(derivedKeys.OIDCSigningKeyEncryption)
+		if err != nil {
+			log.Fatal().Err(err).Msg("could not initialize OIDC Key encryptor")
+		}
+		oidcProvider, err = oidcprovider.NewProvider(context.Background(), database, oidcEncryptor, cfg)
+		if err != nil {
+			log.Fatal().Err(err).Msg("could not initialize OIDC provider")
+		}
+	}
+
 	e := handlers.Env{
 		Analyzer:             f,
 		Database:             database,
@@ -129,6 +145,7 @@ func RunServer() {
 		Configuration:        cfg,
 		SessionCodec:         securecookie.New(derivedKeys.CookieSigning, derivedKeys.CookieEncryption),
 		TOTPCodec:            tc,
+		OIDCProvider:         oidcProvider,
 	}
 	log.Info().Msg("services initialized")
 

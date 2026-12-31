@@ -712,6 +712,68 @@ func (_c *MockDB_GetOIDCClientIDsAndNames_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// GetOIDCSigningKeys provides a mock function for the type MockDB
+func (_mock *MockDB) GetOIDCSigningKeys(ctx context.Context) ([]oidc.KeyRecord, error) {
+	ret := _mock.Called(ctx)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetOIDCSigningKeys")
+	}
+
+	var r0 []oidc.KeyRecord
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]oidc.KeyRecord, error)); ok {
+		return returnFunc(ctx)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []oidc.KeyRecord); ok {
+		r0 = returnFunc(ctx)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]oidc.KeyRecord)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockDB_GetOIDCSigningKeys_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOIDCSigningKeys'
+type MockDB_GetOIDCSigningKeys_Call struct {
+	*mock.Call
+}
+
+// GetOIDCSigningKeys is a helper method to define mock.On call
+//   - ctx context.Context
+func (_e *MockDB_Expecter) GetOIDCSigningKeys(ctx interface{}) *MockDB_GetOIDCSigningKeys_Call {
+	return &MockDB_GetOIDCSigningKeys_Call{Call: _e.mock.On("GetOIDCSigningKeys", ctx)}
+}
+
+func (_c *MockDB_GetOIDCSigningKeys_Call) Run(run func(ctx context.Context)) *MockDB_GetOIDCSigningKeys_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_GetOIDCSigningKeys_Call) Return(keyRecords []oidc.KeyRecord, err error) *MockDB_GetOIDCSigningKeys_Call {
+	_c.Call.Return(keyRecords, err)
+	return _c
+}
+
+func (_c *MockDB_GetOIDCSigningKeys_Call) RunAndReturn(run func(ctx context.Context) ([]oidc.KeyRecord, error)) *MockDB_GetOIDCSigningKeys_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserByGuid provides a mock function for the type MockDB
 func (_mock *MockDB) GetUserByGuid(ctx context.Context, guid string) (*user.User, error) {
 	ret := _mock.Called(ctx, guid)
@@ -904,6 +966,63 @@ func (_c *MockDB_NeedsSetup_Call) Return(b bool, err error) *MockDB_NeedsSetup_C
 }
 
 func (_c *MockDB_NeedsSetup_Call) RunAndReturn(run func(ctx context.Context) (bool, error)) *MockDB_NeedsSetup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// PutOIDCSigningKey provides a mock function for the type MockDB
+func (_mock *MockDB) PutOIDCSigningKey(ctx context.Context, key *oidc.KeyRecord) error {
+	ret := _mock.Called(ctx, key)
+
+	if len(ret) == 0 {
+		panic("no return value specified for PutOIDCSigningKey")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *oidc.KeyRecord) error); ok {
+		r0 = returnFunc(ctx, key)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockDB_PutOIDCSigningKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'PutOIDCSigningKey'
+type MockDB_PutOIDCSigningKey_Call struct {
+	*mock.Call
+}
+
+// PutOIDCSigningKey is a helper method to define mock.On call
+//   - ctx context.Context
+//   - key *oidc.KeyRecord
+func (_e *MockDB_Expecter) PutOIDCSigningKey(ctx interface{}, key interface{}) *MockDB_PutOIDCSigningKey_Call {
+	return &MockDB_PutOIDCSigningKey_Call{Call: _e.mock.On("PutOIDCSigningKey", ctx, key)}
+}
+
+func (_c *MockDB_PutOIDCSigningKey_Call) Run(run func(ctx context.Context, key *oidc.KeyRecord)) *MockDB_PutOIDCSigningKey_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *oidc.KeyRecord
+		if args[1] != nil {
+			arg1 = args[1].(*oidc.KeyRecord)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockDB_PutOIDCSigningKey_Call) Return(err error) *MockDB_PutOIDCSigningKey_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockDB_PutOIDCSigningKey_Call) RunAndReturn(run func(ctx context.Context, key *oidc.KeyRecord) error) *MockDB_PutOIDCSigningKey_Call {
 	_c.Call.Return(run)
 	return _c
 }

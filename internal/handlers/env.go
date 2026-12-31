@@ -12,6 +12,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/middlewares/maxbytes"
 	"github.com/lthummus/auththingie2/internal/middlewares/securityheaders"
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
+	"github.com/lthummus/auththingie2/internal/oidcprovider"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
@@ -33,6 +34,7 @@ type Env struct {
 	Configuration        *viper.Viper
 	SessionCodec         *securecookie.SecureCookie
 	TOTPCodec            *totp.TicketCodec
+	OIDCProvider         *oidcprovider.Provider
 }
 
 const (
