@@ -30,6 +30,7 @@ func TestEnv_HandleOIDCLogin(t *testing.T) {
 		mockOIDCProvider.On("AuthRequestByID", mock.Anything, "SAMPLEREQUESTID").Return(mockAuthReq, nil)
 		mockDB.On("GetOIDCClientByID", mock.Anything, "sample-client").Return(&model.Client{
 			ID:            "sample-client",
+			Enabled:       true,
 			AllowAllUsers: true,
 		}, nil)
 		mockOIDCProvider.On("CompleteAuthRequest", "SAMPLEREQUESTID", sampleNonAdminUser.Id, now, []string(nil)).Return(nil)
@@ -155,6 +156,7 @@ func TestEnv_HandleOIDCLogin(t *testing.T) {
 		mockOIDCProvider.On("AuthRequestByID", mock.Anything, "SAMPLEREQUESTID").Return(mockAuthReq, nil)
 		mockDB.On("GetOIDCClientByID", mock.Anything, "sample-client").Return(&model.Client{
 			ID:            "sample-client",
+			Enabled:       true,
 			AllowAllUsers: false,
 			AllowedRoles:  []string{"a", "bb"},
 		}, nil)
@@ -190,9 +192,11 @@ func TestEnv_HandleOIDCLogin(t *testing.T) {
 		mockOIDCProvider.On("AuthRequestByID", mock.Anything, "SAMPLEREQUESTID").Return(mockAuthReq, nil)
 		mockDB.On("GetOIDCClientByID", mock.Anything, "sample-client").Return(&model.Client{
 			ID:            "sample-client",
+			Enabled:       true,
 			AllowAllUsers: false,
 			AllowedRoles:  []string{"aa", "bb"},
 		}, nil)
+		mockOIDCProvider.On("DenyAuthRequest", mock.Anything, mock.Anything, mockAuthReq)
 
 		r := buildTestRequest(t, e, sampleNonAdminUser, withLoginTime(now))
 		r.URL = &url.URL{
@@ -202,14 +206,9 @@ func TestEnv_HandleOIDCLogin(t *testing.T) {
 
 		e.HandleOIDCLogin(w, r)
 
-		resp := w.Result()
-
-		assert.Equal(t, http.StatusFound, resp.StatusCode)
-
-		redirectTo, err := resp.Location()
-		require.NoError(t, err)
-
-		assert.Equal(t, "/forbidden", redirectTo.Path)
+		// we can't assert anything on the response here because the OIDC Provider will do all the OIDC
+		// response stuff and we just mock it here...so we just make sure the mock was called and leave
+		// it at that
 	})
 
 	t.Run("completing the auth request fails", func(t *testing.T) {
@@ -224,6 +223,7 @@ func TestEnv_HandleOIDCLogin(t *testing.T) {
 		mockOIDCProvider.On("AuthRequestByID", mock.Anything, "SAMPLEREQUESTID").Return(mockAuthReq, nil)
 		mockDB.On("GetOIDCClientByID", mock.Anything, "sample-client").Return(&model.Client{
 			ID:            "sample-client",
+			Enabled:       true,
 			AllowAllUsers: false,
 			AllowedRoles:  []string{"a", "bb"},
 		}, nil)

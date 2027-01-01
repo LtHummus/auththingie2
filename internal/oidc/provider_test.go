@@ -3,11 +3,14 @@ package oidc
 import (
 	"bytes"
 	"crypto/rsa"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/zitadel/oidc/v3/pkg/oidc"
 
 	"github.com/lthummus/auththingie2/internal/encryption"
 	"github.com/lthummus/auththingie2/internal/oidc/model"
@@ -78,4 +81,47 @@ func TestProvider_sortSigningKeys(t *testing.T) {
 		require.Error(t, err)
 		assert.ErrorContains(t, err, "there's more than one active key")
 	})
+}
+
+func TestProvider_DenyAuthRequest(t *testing.T) {
+	p := &Provider{
+		issuer:       "https://auth.example.com",
+		authRequests: newAuthRequestStore(),
+	}
+
+	zp, err := newZitadelProvider(p, p.issuer, [32]byte{}, "test-key")
+	require.NoError(t, err)
+	p.zitadelProvider = zp
+
+	req, err := p.CreateAuthRequest(t.Context(), &oidc.AuthRequest{
+		ClientID:     "sample-client",
+		RedirectURI:  "https://app.example.com/callback",
+		ResponseType: oidc.ResponseTypeCode,
+		State:        "some-random-state",
+	}, "")
+	require.NoError(t, err)
+
+	r := httptest.NewRequest(http.MethodGet, "/oidc/login", nil)
+	w := httptest.NewRecorder()
+
+	p.DenyAuthRequest(w, r, req)
+
+	resp := w.Result()
+	require.Equal(t, http.StatusFound, resp.StatusCode)
+
+	redirectTo, err := resp.Location()
+	require.NoError(t, err)
+
+	assert.Equal(t, "https", redirectTo.Scheme)
+	assert.Equal(t, "app.example.com", redirectTo.Host)
+	assert.Equal(t, "/callback", redirectTo.Path)
+
+	q := redirectTo.Query()
+	assert.Equal(t, "access_denied", q.Get("error"))
+	assert.NotEmpty(t, q.Get("error_description"))
+	assert.Equal(t, "some-random-state", q.Get("state"))
+	assert.False(t, q.Has("code"))
+
+	_, err = p.AuthRequestByID(t.Context(), req.GetID())
+	assert.ErrorIs(t, err, errAuthRequestNotFound)
 }

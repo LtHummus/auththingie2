@@ -177,6 +177,58 @@ func (_c *MockOIDCProvider_CompleteAuthRequest_Call) RunAndReturn(run func(id st
 	return _c
 }
 
+// DenyAuthRequest provides a mock function for the type MockOIDCProvider
+func (_mock *MockOIDCProvider) DenyAuthRequest(w http.ResponseWriter, r *http.Request, req op.AuthRequest) {
+	_mock.Called(w, r, req)
+	return
+}
+
+// MockOIDCProvider_DenyAuthRequest_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DenyAuthRequest'
+type MockOIDCProvider_DenyAuthRequest_Call struct {
+	*mock.Call
+}
+
+// DenyAuthRequest is a helper method to define mock.On call
+//   - w http.ResponseWriter
+//   - r *http.Request
+//   - req op.AuthRequest
+func (_e *MockOIDCProvider_Expecter) DenyAuthRequest(w interface{}, r interface{}, req interface{}) *MockOIDCProvider_DenyAuthRequest_Call {
+	return &MockOIDCProvider_DenyAuthRequest_Call{Call: _e.mock.On("DenyAuthRequest", w, r, req)}
+}
+
+func (_c *MockOIDCProvider_DenyAuthRequest_Call) Run(run func(w http.ResponseWriter, r *http.Request, req op.AuthRequest)) *MockOIDCProvider_DenyAuthRequest_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 http.ResponseWriter
+		if args[0] != nil {
+			arg0 = args[0].(http.ResponseWriter)
+		}
+		var arg1 *http.Request
+		if args[1] != nil {
+			arg1 = args[1].(*http.Request)
+		}
+		var arg2 op.AuthRequest
+		if args[2] != nil {
+			arg2 = args[2].(op.AuthRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOIDCProvider_DenyAuthRequest_Call) Return() *MockOIDCProvider_DenyAuthRequest_Call {
+	_c.Call.Return()
+	return _c
+}
+
+func (_c *MockOIDCProvider_DenyAuthRequest_Call) RunAndReturn(run func(w http.ResponseWriter, r *http.Request, req op.AuthRequest)) *MockOIDCProvider_DenyAuthRequest_Call {
+	_c.Run(run)
+	return _c
+}
+
 // ServeHTTP provides a mock function for the type MockOIDCProvider
 func (_mock *MockOIDCProvider) ServeHTTP(responseWriter http.ResponseWriter, request *http.Request) {
 	_mock.Called(responseWriter, request)

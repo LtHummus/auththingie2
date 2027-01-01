@@ -50,7 +50,7 @@ func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !client.UserAllowed(user.Roles) {
-		http.Redirect(w, r, "/forbidden", http.StatusFound)
+		e.OIDCProvider.DenyAuthRequest(w, r, req)
 		return
 	}
 

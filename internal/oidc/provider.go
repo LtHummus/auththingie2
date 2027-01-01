@@ -9,6 +9,7 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/viper"
+	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 
 	"github.com/lthummus/auththingie2/internal/config"
@@ -190,4 +191,12 @@ func (p *Provider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (p *Provider) CompleteAuthRequest(id string, subject string, authTime time.Time, amr []string) error {
 	return p.authRequests.complete(id, subject, authTime, amr)
+}
+
+func (p *Provider) DenyAuthRequest(w http.ResponseWriter, r *http.Request, req op.AuthRequest) {
+	err := oidc.ErrAccessDenied().WithDescription("User is not authorized to access this application")
+	ctx := op.ContextWithIssuer(r.Context(), p.issuer)
+	op.AuthRequestError(w, r.WithContext(ctx), req, err, p.zitadelProvider)
+
+	p.authRequests.delete(req.GetID())
 }
