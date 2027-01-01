@@ -29,7 +29,30 @@ func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: check client access here
+	user := session.GetUserFromRequest(r)
+	if user == nil || user.Id != sess.UserID {
+		log.Error().Str("session_user_id", sess.UserID).Msg("session and user mismatch, wtf!?")
+		http.Error(w, "session and user mismatch", http.StatusInternalServerError)
+		return
+	}
+
+	log.Debug().Str("client_id", req.GetClientID()).Str("user_id", user.Id).Str("username", user.Username).Msg("checking client access for user")
+	client, err := e.Database.GetOIDCClientByID(r.Context(), req.GetClientID())
+	if err != nil {
+		log.Error().Str("client_id", req.GetClientID()).Msg("could not get client id info from database")
+		http.Error(w, "could not get client info from database", http.StatusInternalServerError)
+		return
+	}
+	if client == nil {
+		log.Warn().Str("client_id", req.GetClientID()).Msg("client unknown or disabled")
+		http.Error(w, "client unknown or disabled", http.StatusNotFound)
+		return
+	}
+
+	if !client.UserAllowed(user.Roles) {
+		http.Redirect(w, r, "/forbidden", http.StatusFound)
+		return
+	}
 
 	err = e.OIDCProvider.CompleteAuthRequest(req.GetID(), sess.UserID, sess.LoginTime, nil)
 	if err != nil {

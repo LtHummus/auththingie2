@@ -65,7 +65,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticator()
 
 		// build test environment
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		assert.Equal(t, 0, sessionCache.Len())
@@ -176,7 +176,7 @@ func TestWebAuthnFlow(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticator()
 
 		// build test environment
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		// call out to request a challenge for a new key
@@ -265,7 +265,7 @@ func TestWebAuthnFlow(t *testing.T) {
 	})
 
 	t.Run("log in with key not found", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r1 := makeTestRequest(t, http.MethodPost, "/webauthn/discover", nil)
@@ -315,7 +315,7 @@ func TestWebAuthnFlow(t *testing.T) {
 	t.Run("registration fails without user verification", func(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticatorWithOptions(virtualwebauthn.AuthenticatorOptions{UserNotVerified: true})
 
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r1 := makeTestRequest(t, http.MethodPost, "/webauthn/register", nil, withUser(sampleNonAdminUser, db))
@@ -352,7 +352,7 @@ func TestWebAuthnFlow(t *testing.T) {
 	t.Run("login fails without user verification and challenge cannot be reused", func(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticator()
 
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		cred, addedCredential := registerVirtualCredential(t, mux, db, sc, rp, &authenticator, sampleNonAdminUser)
@@ -391,7 +391,7 @@ func TestWebAuthnFlow(t *testing.T) {
 	t.Run("login rejected when key may be cloned", func(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticator()
 
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		cred, addedCredential := registerVirtualCredential(t, mux, db, sc, rp, &authenticator, sampleNonAdminUser)
@@ -431,7 +431,7 @@ func TestWebAuthnFlow(t *testing.T) {
 	t.Run("login not rejected when key may be cloned, but we disable that functionality", func(t *testing.T) {
 		authenticator := virtualwebauthn.NewAuthenticator()
 
-		_, db, _, _, _, cfg, e := makeTestEnv(t)
+		_, db, _, _, _, cfg, _, e := makeTestEnv(t)
 		cfg.Set(config.ConfigKeyPasskeysDisableCloneWarning, true)
 		mux := e.BuildRouter()
 
@@ -529,7 +529,7 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 	sc := makeTestSessionCodec()
 
 	t.Run("fail if passkeys is disabled", func(t *testing.T) {
-		_, _, _, _, _, v, e := makeTestEnv(t)
+		_, _, _, _, _, v, _, e := makeTestEnv(t)
 		v.Set(config.ConfigKeyKeyPasskeysDisabled, true)
 
 		mux := e.BuildRouter()
@@ -544,7 +544,7 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 	})
 
 	t.Run("fail if not logged in", func(t *testing.T) {
-		_, _, _, _, _, _, e := makeTestEnv(t)
+		_, _, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/register", nil)
@@ -557,7 +557,7 @@ func TestEnv_HandleWebAuthnBeginRegistration(t *testing.T) {
 	})
 
 	t.Run("get payload if everything went ok", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/register", nil, withUser(sampleNonAdminUser, db))
@@ -619,7 +619,7 @@ func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
 	render.Init()
 
 	t.Run("fail if passkeys is disabled", func(t *testing.T) {
-		_, _, _, _, _, v, e := makeTestEnv(t)
+		_, _, _, _, _, v, _, e := makeTestEnv(t)
 		v.Set(config.ConfigKeyKeyPasskeysDisabled, true)
 		mux := e.BuildRouter()
 
@@ -633,7 +633,7 @@ func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
 	})
 
 	t.Run("fail if already logged in", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/discover", nil, withUser(sampleNonAdminUser, db))
@@ -646,7 +646,7 @@ func TestEnv_HandleWebAuthnBeginDiscoverableLogin(t *testing.T) {
 	})
 
 	t.Run("all data is good if everything goes ok", func(t *testing.T) {
-		_, _, _, _, _, _, e := makeTestEnv(t)
+		_, _, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/discover", nil)
@@ -674,7 +674,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	render.Init()
 
 	t.Run("fail if passkeys disabled", func(t *testing.T) {
-		_, _, _, _, _, v, e := makeTestEnv(t)
+		_, _, _, _, _, v, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 		v.Set(config.ConfigKeyKeyPasskeysDisabled, true)
 
@@ -688,7 +688,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("fail if not logged in", func(t *testing.T) {
-		_, _, _, _, _, _, e := makeTestEnv(t)
+		_, _, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil)
@@ -701,7 +701,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("work if user has no keys", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil, withUser(sampleNonAdminUser, db))
@@ -714,7 +714,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("work if user has some keys", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodPost, "/webauthn/manage", nil, withUser(sampleNonAdminWithCredentials, db))
@@ -734,7 +734,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("truncate long key IDs", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		// 63 bytes, the length of a 1Password credential ID
@@ -761,7 +761,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("show post-quantum badge on ML-DSA keys", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		// only the key type and algorithm are needed to render the key list
@@ -787,7 +787,7 @@ func TestEnv_HandleRenderWebAuthnManage(t *testing.T) {
 	})
 
 	t.Run("show clone warning on flagged keys", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		u := *sampleNonAdminWithCredentials
@@ -809,7 +809,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	render.Init()
 
 	t.Run("not logged in", func(t *testing.T) {
-		_, _, _, _, _, _, e := makeTestEnv(t)
+		_, _, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys/VgeUYW5GwThRS74X02aJRw", nil, isHTMXRequest())
@@ -824,7 +824,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("does not own key", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys/VgeUYW5GwThRS74X02aJRw", nil, withUser(sampleNonAdminUser, db), isHTMXRequest())
@@ -838,7 +838,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("key not found", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys/aaaaaaa", nil, withUser(sampleNonAdminUser, db), isHTMXRequest())
@@ -852,7 +852,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("renders non-editable row", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -870,7 +870,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("renders editable row", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -888,7 +888,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("delete key", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -905,7 +905,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("error on delete key", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -923,7 +923,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("update key name", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -945,7 +945,7 @@ func TestEnv_HandleWebAuthnEditKey(t *testing.T) {
 	})
 
 	t.Run("update key name db error", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		db.On("FindKeyById", mock.Anything, "VgeUYW5GwThRS74X02aJRw").Return(user.Passkey{
@@ -973,7 +973,7 @@ func TestEnv_GetEnrolledPasskeyKeyIDs(t *testing.T) {
 	render.Init()
 
 	t.Run("happy case", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys", nil, withUser(sampleNonAdminWithCredentials, db), isHTMXRequest())
@@ -994,7 +994,7 @@ func TestEnv_GetEnrolledPasskeyKeyIDs(t *testing.T) {
 	})
 
 	t.Run("with multiple passkeys", func(t *testing.T) {
-		_, db, _, _, _, _, e := makeTestEnv(t)
+		_, db, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys", nil, withUser(sampleNonAdminWithMultiplePasskeys, db), isHTMXRequest())
@@ -1016,7 +1016,7 @@ func TestEnv_GetEnrolledPasskeyKeyIDs(t *testing.T) {
 	})
 
 	t.Run("not logged in", func(t *testing.T) {
-		_, _, _, _, _, _, e := makeTestEnv(t)
+		_, _, _, _, _, _, _, e := makeTestEnv(t)
 		mux := e.BuildRouter()
 
 		r := makeTestRequest(t, http.MethodGet, "/webauthn/keys", nil, isHTMXRequest())

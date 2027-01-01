@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/securecookie"
 	"github.com/spf13/viper"
+	"github.com/zitadel/oidc/v3/pkg/op"
 
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/db"
@@ -12,7 +15,6 @@ import (
 	"github.com/lthummus/auththingie2/internal/middlewares/maxbytes"
 	"github.com/lthummus/auththingie2/internal/middlewares/securityheaders"
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
-	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
@@ -24,6 +26,13 @@ import (
 	"github.com/lthummus/auththingie2/internal/rules"
 )
 
+type OIDCProvider interface {
+	http.Handler
+
+	AuthRequestByID(ctx context.Context, id string) (op.AuthRequest, error)
+	CompleteAuthRequest(id string, subject string, authTime time.Time, amr []string) error
+}
+
 type Env struct {
 	Database             db.DB
 	Analyzer             rules.Analyzer
@@ -34,7 +43,7 @@ type Env struct {
 	Configuration        *viper.Viper
 	SessionCodec         *securecookie.SecureCookie
 	TOTPCodec            *totp.TicketCodec
-	OIDCProvider         *oidc.Provider
+	OIDCProvider         OIDCProvider
 }
 
 const (

@@ -259,7 +259,7 @@ func makeTestSessionCodec() *securecookie.SecureCookie {
 	return securecookie.New(bytes.Repeat([]byte{1}, 32), bytes.Repeat([]byte{2}, 32))
 }
 
-func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockLoginLimiter, *mocks.MockPasswordValidator, *mocks.MockRedirectURIValidator, *viper.Viper, *Env) {
+func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockLoginLimiter, *mocks.MockPasswordValidator, *mocks.MockRedirectURIValidator, *viper.Viper, *mocks.MockOIDCProvider, *Env) {
 	a := mocks.NewMockAnalyzer(t)
 	db := mocks.NewMockDB(t)
 	ll := mocks.NewMockLoginLimiter(t)
@@ -270,6 +270,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 		RPDisplayName: "example.com",
 		RPOrigins:     []string{"https://example.com"},
 	})
+	op := mocks.NewMockOIDCProvider(t)
 	assert.NoError(t, err)
 
 	v := viper.New()
@@ -282,7 +283,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 	totpCodec, err := totp.NewTicketCodec(bytes.Repeat([]byte{3}, 32))
 	require.NoError(t, err)
 
-	return a, db, ll, pwv, mruriv, v, &Env{
+	return a, db, ll, pwv, mruriv, v, op, &Env{
 		Database:             db,
 		Analyzer:             a,
 		WebAuthn:             wa,
@@ -292,6 +293,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 		Configuration:        v,
 		SessionCodec:         makeTestSessionCodec(),
 		TOTPCodec:            totpCodec,
+		OIDCProvider:         op,
 	}
 }
 

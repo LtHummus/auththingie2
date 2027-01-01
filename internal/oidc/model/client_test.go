@@ -26,3 +26,21 @@ func TestClient_ValidateSecret(t *testing.T) {
 	c = &Client{SecretHash: "zzzz"}
 	assert.Error(t, c.ValidateSecret("a"))
 }
+
+func TestClient_UserAllowed(t *testing.T) {
+	t.Run("all users allowed", func(t *testing.T) {
+		c := &Client{AllowAllUsers: true}
+
+		assert.True(t, c.UserAllowed([]string{"a", "b", "c"}))
+		assert.True(t, c.UserAllowed([]string{}))
+	})
+
+	t.Run("validate role membership", func(t *testing.T) {
+		c := &Client{AllowedRoles: []string{"yes"}}
+
+		assert.True(t, c.UserAllowed([]string{"aa", "bb", "yes", "dd"}))
+		assert.True(t, c.UserAllowed([]string{"yes"}))
+		assert.False(t, c.UserAllowed([]string{}))
+		assert.False(t, c.UserAllowed([]string{"aa", "bb"}))
+	})
+}

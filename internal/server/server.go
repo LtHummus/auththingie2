@@ -121,7 +121,7 @@ func RunServer() {
 		log.Fatal().Err(err).Msg("could not initialize TOTP ticket codec")
 	}
 
-	var oidcProvider *oidc.Provider
+	var oidcProvider handlers.OIDCProvider
 	if cfg.GetBool(config.ConfigKeyOIDCEnabled) {
 		log.Info().Msg("initializing OIDC provider")
 		var oidcEncryptor *encryption.Encryptor

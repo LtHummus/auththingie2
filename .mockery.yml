@@ -48,6 +48,9 @@ packages:
         config:
           structname: "MockOIDCStorage"
           filename: "OIDCStorage.go"
+  github.com/lthummus/auththingie2/internal/handlers:
+    config:
+      all: true
   github.com/zitadel/oidc/v3/pkg/op:
     interfaces:
       AuthRequest:

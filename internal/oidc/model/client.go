@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -42,6 +43,20 @@ type Client struct {
 	Scopes           []string
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
+}
+
+func (c *Client) UserAllowed(roles []string) bool {
+	if c.AllowAllUsers {
+		return true
+	}
+
+	for _, curr := range roles {
+		if slices.Contains(c.AllowedRoles, curr) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func ValidateURI(rawURI string) error {
