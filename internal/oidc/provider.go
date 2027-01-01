@@ -43,6 +43,7 @@ type Provider struct {
 	accessTokenLifetime time.Duration
 	zitadelProvider     *op.Provider
 	authRequests        *authRequestStore
+	tokenStore          *tokenStore
 }
 
 func (p *Provider) getClient(ctx context.Context, clientID string) (*model.Client, error) {
@@ -138,6 +139,7 @@ func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore
 		idTokenLifetime:     idTokenLifetime,
 		accessTokenLifetime: accessTokenLifetime,
 		authRequests:        newAuthRequestStore(),
+		tokenStore:          newTokenStore(),
 	}
 
 	keys, err := keyStore.GetOIDCSigningKeys(ctx)
