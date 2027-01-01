@@ -40,4 +40,17 @@ packages:
         config:
           structname: "MockIPDetector"
           filename: "FTUEIPDetector.go"
-
+  github.com/lthummus/auththingie2/internal/oidc:
+    config:
+      all: true
+    interfaces:
+      Storage:
+        config:
+          structname: "MockOIDCStorage"
+          filename: "OIDCStorage.go"
+  github.com/zitadel/oidc/v3/pkg/op:
+    interfaces:
+      AuthRequest:
+        config:
+          structname: "MockOIDCAuthRequest"
+          filename: "OIDCAuthRequest.go"
