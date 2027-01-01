@@ -16,7 +16,7 @@ func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	req, err := e.OIDCProvider.AuthRequestByID(r.Context(), requestID)
 	if err != nil {
 		log.Warn().Err(err).Str("request_id", requestID).Msg("could not get OIDC auth request")
-		http.Error(w, "could not get OIDC auth request", http.StatusInternalServerError)
+		http.Error(w, "could not get OIDC auth request", http.StatusNotFound)
 		return
 	}
 
@@ -43,7 +43,7 @@ func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not get client info from database", http.StatusInternalServerError)
 		return
 	}
-	if client == nil {
+	if client == nil || !client.Enabled {
 		log.Warn().Str("client_id", req.GetClientID()).Msg("client unknown or disabled")
 		http.Error(w, "client unknown or disabled", http.StatusNotFound)
 		return
