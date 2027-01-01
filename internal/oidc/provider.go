@@ -14,6 +14,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	"github.com/lthummus/auththingie2/internal/encryption"
 	"github.com/lthummus/auththingie2/internal/oidc/model"
+	"github.com/lthummus/auththingie2/internal/user"
 )
 
 const (
@@ -32,9 +33,14 @@ type ClientStore interface {
 	GetOIDCClientByID(ctx context.Context, id string) (*model.Client, error)
 }
 
+type UserStore interface {
+	GetUserByGuid(ctx context.Context, guid string) (*user.User, error)
+}
+
 type Storage interface {
 	KeyStore
 	ClientStore
+	UserStore
 }
 
 type Provider struct {
