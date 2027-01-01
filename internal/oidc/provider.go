@@ -32,9 +32,13 @@ type ClientStore interface {
 	GetOIDCClientByID(ctx context.Context, id string) (*model.Client, error)
 }
 
+type Storage interface {
+	KeyStore
+	ClientStore
+}
+
 type Provider struct {
-	keyStore            KeyStore
-	clientStore         ClientStore
+	storage             Storage
 	encryptor           *encryption.Encryptor
 	activeKey           SigningKey
 	otherKeys           []SigningKey
@@ -47,7 +51,7 @@ type Provider struct {
 }
 
 func (p *Provider) getClient(ctx context.Context, clientID string) (*model.Client, error) {
-	c, err := p.clientStore.GetOIDCClientByID(ctx, clientID)
+	c, err := p.storage.GetOIDCClientByID(ctx, clientID)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +111,7 @@ func (p *Provider) initializeOIDC(ctx context.Context) error {
 		return err
 	}
 
-	err = p.keyStore.PutOIDCSigningKey(ctx, kr)
+	err = p.storage.PutOIDCSigningKey(ctx, kr)
 	if err != nil {
 		return err
 	}
@@ -120,7 +124,7 @@ func (p *Provider) initializeOIDC(ctx context.Context) error {
 	return nil
 }
 
-func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore, keyEncryptor *encryption.Encryptor, tokenKey [32]byte, v *viper.Viper) (*Provider, error) {
+func NewProvider(ctx context.Context, storage Storage, keyEncryptor *encryption.Encryptor, tokenKey [32]byte, v *viper.Viper) (*Provider, error) {
 	idTokenLifetime := v.GetDuration(config.ConfigKeyIDTokenLifetime)
 	if idTokenLifetime == 0 {
 		idTokenLifetime = DefaultIDTokenLifetime
@@ -132,8 +136,7 @@ func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore
 	}
 
 	p := &Provider{
-		keyStore:            keyStore,
-		clientStore:         clientStore,
+		storage:             storage,
 		encryptor:           keyEncryptor,
 		issuer:              strings.TrimSpace(v.GetString(config.ConfigKeyOIDCIssuer)),
 		idTokenLifetime:     idTokenLifetime,
@@ -142,7 +145,7 @@ func NewProvider(ctx context.Context, keyStore KeyStore, clientStore ClientStore
 		tokenStore:          newTokenStore(),
 	}
 
-	keys, err := keyStore.GetOIDCSigningKeys(ctx)
+	keys, err := storage.GetOIDCSigningKeys(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("oidc: NewProvider: could not pull keys from database: %w", err)
 	}

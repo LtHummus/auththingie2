@@ -12,7 +12,7 @@ import (
 
 func TestProvider_GetClientByClientID(t *testing.T) {
 	mockDB := mocks.NewMockDB(t)
-	p := &Provider{clientStore: mockDB, idTokenLifetime: 12 * time.Minute}
+	p := &Provider{storage: mockDB, idTokenLifetime: 12 * time.Minute}
 	record := &model.Client{ID: "app", Enabled: true, AllowedRedirects: []string{"https://app.example.com/callback"}, Scopes: []string{"roles"}}
 	mockDB.On("GetOIDCClientByID", t.Context(), "app").Return(record, nil)
 	mockDB.On("GetOIDCClientByID", t.Context(), "missing").Return(nil, nil)
