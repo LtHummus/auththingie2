@@ -13,7 +13,7 @@ import (
 
 func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	requestID := r.FormValue("request_id")
-	req, err := e.OIDCProvider.AuthRequestByID(r.Context(), requestID)
+	req, err := e.OIDCProvider.LoginRequestByID(r.Context(), requestID)
 	if err != nil {
 		log.Warn().Err(err).Str("request_id", requestID).Msg("could not get OIDC auth request")
 		http.Error(w, "could not get OIDC auth request", http.StatusNotFound)
@@ -21,7 +21,7 @@ func (e *Env) HandleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	sess := session.GetSessionFromRequest(r)
-	if sess.UserID == "" {
+	if sess.UserID == "" || req.RequiresLogin(sess.LoginTime) {
 		v := url.Values{}
 
 		v.Set(redirectURLParam, fmt.Sprintf("%s/oidc/login?request_id=%s", e.Configuration.GetString(config.ConfigKeyServerAuthURL), req.GetID()))

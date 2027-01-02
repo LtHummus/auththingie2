@@ -10,7 +10,12 @@ import (
 	"github.com/zitadel/oidc/v3/pkg/op"
 )
 
-var _ op.AuthRequest = (*authRequest)(nil)
+type LoginRequest interface {
+	op.AuthRequest
+	RequiresLogin(loginTime time.Time) bool
+}
+
+var _ LoginRequest = (*authRequest)(nil)
 
 type authRequest struct {
 	id        string
@@ -102,4 +107,25 @@ func (a *authRequest) MatchesBrowser(r *http.Request) bool {
 
 	hash := sha256.Sum256([]byte(cookie.Value))
 	return subtle.ConstantTimeCompare(hash[:], a.browserBinding[:]) == 1
+}
+
+func (a *authRequest) RequiresLogin(loginTime time.Time) bool {
+	if loginTime.IsZero() {
+		return true
+	}
+
+	maxAge := a.request.MaxAge
+	if maxAge == nil {
+		return false
+	}
+
+	if !loginTime.Before(a.createdAt) {
+		return false
+	}
+
+	if *maxAge == 0 {
+		return true
+	}
+
+	return a.createdAt.Sub(loginTime).Seconds() > float64(*maxAge)
 }

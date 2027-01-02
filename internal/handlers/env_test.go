@@ -21,6 +21,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/config"
 	session2 "github.com/lthummus/auththingie2/internal/middlewares/session"
 	"github.com/lthummus/auththingie2/internal/mocks"
+	handlermocks "github.com/lthummus/auththingie2/internal/mocks/handler"
 	"github.com/lthummus/auththingie2/internal/totp"
 	"github.com/lthummus/auththingie2/internal/user"
 )
@@ -259,7 +260,7 @@ func makeTestSessionCodec() *securecookie.SecureCookie {
 	return securecookie.New(bytes.Repeat([]byte{1}, 32), bytes.Repeat([]byte{2}, 32))
 }
 
-func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockLoginLimiter, *mocks.MockPasswordValidator, *mocks.MockRedirectURIValidator, *viper.Viper, *mocks.MockOIDCProvider, *Env) {
+func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockLoginLimiter, *mocks.MockPasswordValidator, *mocks.MockRedirectURIValidator, *viper.Viper, *handlermocks.MockOIDCProvider, *Env) {
 	a := mocks.NewMockAnalyzer(t)
 	db := mocks.NewMockDB(t)
 	ll := mocks.NewMockLoginLimiter(t)
@@ -270,7 +271,7 @@ func makeTestEnv(t *testing.T) (*mocks.MockAnalyzer, *mocks.MockDB, *mocks.MockL
 		RPDisplayName: "example.com",
 		RPOrigins:     []string{"https://example.com"},
 	})
-	op := mocks.NewMockOIDCProvider(t)
+	op := handlermocks.NewMockOIDCProvider(t)
 	assert.NoError(t, err)
 
 	v := viper.New()

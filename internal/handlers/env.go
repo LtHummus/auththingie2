@@ -30,7 +30,7 @@ import (
 type OIDCProvider interface {
 	http.Handler
 
-	AuthRequestByID(ctx context.Context, id string) (op.AuthRequest, error)
+	LoginRequestByID(ctx context.Context, id string) (oidc.LoginRequest, error)
 	CompleteAuthRequest(id string, subject string, authTime time.Time, amr []string) error
 	DenyAuthRequest(w http.ResponseWriter, r *http.Request, req op.AuthRequest)
 }

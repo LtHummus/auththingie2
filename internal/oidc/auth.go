@@ -41,6 +41,10 @@ func (p *Provider) CreateAuthRequest(ctx context.Context, request *oidc.AuthRequ
 }
 
 func (p *Provider) AuthRequestByID(ctx context.Context, id string) (op.AuthRequest, error) {
+	return p.LoginRequestByID(ctx, id)
+}
+
+func (p *Provider) LoginRequestByID(ctx context.Context, id string) (LoginRequest, error) {
 	req, err := p.authRequests.get(id)
 	if err != nil {
 		return nil, err

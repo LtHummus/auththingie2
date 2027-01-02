@@ -2,13 +2,14 @@
 // github.com/vektra/mockery
 // template: testify
 
-package mocks
+package handlermocks
 
 import (
 	"context"
 	"net/http"
 	"time"
 
+	"github.com/lthummus/auththingie2/internal/oidc"
 	mock "github.com/stretchr/testify/mock"
 	"github.com/zitadel/oidc/v3/pkg/op"
 )
@@ -38,74 +39,6 @@ type MockOIDCProvider_Expecter struct {
 
 func (_m *MockOIDCProvider) EXPECT() *MockOIDCProvider_Expecter {
 	return &MockOIDCProvider_Expecter{mock: &_m.Mock}
-}
-
-// AuthRequestByID provides a mock function for the type MockOIDCProvider
-func (_mock *MockOIDCProvider) AuthRequestByID(ctx context.Context, id string) (op.AuthRequest, error) {
-	ret := _mock.Called(ctx, id)
-
-	if len(ret) == 0 {
-		panic("no return value specified for AuthRequestByID")
-	}
-
-	var r0 op.AuthRequest
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (op.AuthRequest, error)); ok {
-		return returnFunc(ctx, id)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) op.AuthRequest); ok {
-		r0 = returnFunc(ctx, id)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(op.AuthRequest)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = returnFunc(ctx, id)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockOIDCProvider_AuthRequestByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AuthRequestByID'
-type MockOIDCProvider_AuthRequestByID_Call struct {
-	*mock.Call
-}
-
-// AuthRequestByID is a helper method to define mock.On call
-//   - ctx context.Context
-//   - id string
-func (_e *MockOIDCProvider_Expecter) AuthRequestByID(ctx interface{}, id interface{}) *MockOIDCProvider_AuthRequestByID_Call {
-	return &MockOIDCProvider_AuthRequestByID_Call{Call: _e.mock.On("AuthRequestByID", ctx, id)}
-}
-
-func (_c *MockOIDCProvider_AuthRequestByID_Call) Run(run func(ctx context.Context, id string)) *MockOIDCProvider_AuthRequestByID_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 string
-		if args[1] != nil {
-			arg1 = args[1].(string)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockOIDCProvider_AuthRequestByID_Call) Return(authRequest op.AuthRequest, err error) *MockOIDCProvider_AuthRequestByID_Call {
-	_c.Call.Return(authRequest, err)
-	return _c
-}
-
-func (_c *MockOIDCProvider_AuthRequestByID_Call) RunAndReturn(run func(ctx context.Context, id string) (op.AuthRequest, error)) *MockOIDCProvider_AuthRequestByID_Call {
-	_c.Call.Return(run)
-	return _c
 }
 
 // CompleteAuthRequest provides a mock function for the type MockOIDCProvider
@@ -226,6 +159,74 @@ func (_c *MockOIDCProvider_DenyAuthRequest_Call) Return() *MockOIDCProvider_Deny
 
 func (_c *MockOIDCProvider_DenyAuthRequest_Call) RunAndReturn(run func(w http.ResponseWriter, r *http.Request, req op.AuthRequest)) *MockOIDCProvider_DenyAuthRequest_Call {
 	_c.Run(run)
+	return _c
+}
+
+// LoginRequestByID provides a mock function for the type MockOIDCProvider
+func (_mock *MockOIDCProvider) LoginRequestByID(ctx context.Context, id string) (oidc.LoginRequest, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for LoginRequestByID")
+	}
+
+	var r0 oidc.LoginRequest
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (oidc.LoginRequest, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) oidc.LoginRequest); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(oidc.LoginRequest)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockOIDCProvider_LoginRequestByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'LoginRequestByID'
+type MockOIDCProvider_LoginRequestByID_Call struct {
+	*mock.Call
+}
+
+// LoginRequestByID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockOIDCProvider_Expecter) LoginRequestByID(ctx interface{}, id interface{}) *MockOIDCProvider_LoginRequestByID_Call {
+	return &MockOIDCProvider_LoginRequestByID_Call{Call: _e.mock.On("LoginRequestByID", ctx, id)}
+}
+
+func (_c *MockOIDCProvider_LoginRequestByID_Call) Run(run func(ctx context.Context, id string)) *MockOIDCProvider_LoginRequestByID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOIDCProvider_LoginRequestByID_Call) Return(loginRequest oidc.LoginRequest, err error) *MockOIDCProvider_LoginRequestByID_Call {
+	_c.Call.Return(loginRequest, err)
+	return _c
+}
+
+func (_c *MockOIDCProvider_LoginRequestByID_Call) RunAndReturn(run func(ctx context.Context, id string) (oidc.LoginRequest, error)) *MockOIDCProvider_LoginRequestByID_Call {
+	_c.Call.Return(run)
 	return _c
 }
 

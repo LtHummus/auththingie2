@@ -49,8 +49,13 @@ packages:
           structname: "MockOIDCStorage"
           filename: "OIDCStorage.go"
   github.com/lthummus/auththingie2/internal/handlers:
-    config:
-      all: true
+    interfaces:
+      OIDCProvider:
+        config:
+          structname: "MockOIDCProvider"
+          filename: "MockOIDCProvider.go"
+          dir: internal/mocks/handler
+          pkgname: handlermocks
   github.com/zitadel/oidc/v3/pkg/op:
     interfaces:
       AuthRequest:
