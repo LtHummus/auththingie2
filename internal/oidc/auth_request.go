@@ -1,6 +1,9 @@
 package oidc
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"net/http"
 	"time"
 
 	"github.com/zitadel/oidc/v3/pkg/oidc"
@@ -14,6 +17,8 @@ type authRequest struct {
 	request   *oidc.AuthRequest
 	createdAt time.Time
 	expiresAt time.Time
+
+	browserBinding [32]byte
 
 	subject  string
 	authTime time.Time
@@ -87,4 +92,14 @@ func (a *authRequest) GetSubject() string {
 
 func (a *authRequest) Done() bool {
 	return a.complete
+}
+
+func (a *authRequest) MatchesBrowser(r *http.Request) bool {
+	cookie, err := r.Cookie(browserCookieName(a.id))
+	if err != nil {
+		return false
+	}
+
+	hash := sha256.Sum256([]byte(cookie.Value))
+	return subtle.ConstantTimeCompare(hash[:], a.browserBinding[:]) == 1
 }

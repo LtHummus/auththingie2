@@ -11,9 +11,8 @@ import (
 
 func pendingRequest(t *testing.T, p *Provider) string {
 	t.Helper()
-	req, err := p.CreateAuthRequest(t.Context(), &oidc.AuthRequest{ClientID: "app"}, "")
-	require.NoError(t, err)
-	return req.GetID()
+	id, _ := startBoundRequest(t, p, &oidc.AuthRequest{ClientID: "app"})
+	return id
 }
 
 func TestAuthCodeExchange(t *testing.T) {
@@ -53,7 +52,7 @@ func TestAuthCodeDeletion(t *testing.T) {
 	require.NoError(t, p.DeleteAuthRequest(ctx, id))
 	_, err := p.AuthRequestByCode(ctx, "code")
 	require.ErrorIs(t, err, errAuthCodeNotFound)
-	_, err = p.AuthRequestByID(ctx, other)
+	_, err = p.authRequests.get(other)
 	require.NoError(t, err)
 }
 

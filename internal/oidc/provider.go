@@ -194,6 +194,7 @@ func (p *Provider) CompleteAuthRequest(id string, subject string, authTime time.
 }
 
 func (p *Provider) DenyAuthRequest(w http.ResponseWriter, r *http.Request, req op.AuthRequest) {
+	clearBrowserBinding(w, req.GetID())
 	err := oidc.ErrAccessDenied().WithDescription("User is not authorized to access this application")
 	ctx := op.ContextWithIssuer(r.Context(), p.issuer)
 	op.AuthRequestError(w, r.WithContext(ctx), req, err, p.zitadelProvider)

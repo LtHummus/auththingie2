@@ -15,6 +15,7 @@ import (
 	"github.com/lthummus/auththingie2/internal/middlewares/maxbytes"
 	"github.com/lthummus/auththingie2/internal/middlewares/securityheaders"
 	"github.com/lthummus/auththingie2/internal/middlewares/session"
+	"github.com/lthummus/auththingie2/internal/oidc"
 	"github.com/lthummus/auththingie2/internal/pwvalidate"
 	"github.com/lthummus/auththingie2/internal/redirects"
 	"github.com/lthummus/auththingie2/internal/render"
@@ -112,7 +113,9 @@ func (e *Env) BuildRouter() http.Handler {
 
 	if e.OIDCProvider != nil {
 		mux.Handle("/.well-known/openid-configuration", e.OIDCProvider)
-		mux.HandleFunc("GET /oidc/login", e.HandleOIDCLogin)
+		mux.Handle("/oidc/authorize", oidc.BrowserBinding(e.OIDCProvider))
+		mux.Handle("/oidc/authorize/callback", oidc.RequireBrowserBinding(e.OIDCProvider))
+		mux.Handle("GET /oidc/login", oidc.RequireBrowserBinding(http.HandlerFunc(e.HandleOIDCLogin)))
 		mux.Handle("/oidc/", e.OIDCProvider)
 	}
 
